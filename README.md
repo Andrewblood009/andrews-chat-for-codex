@@ -8,11 +8,16 @@ Whisper ist ausschließlich für das optionale Mikrofon zuständig. Es wandelt S
 
 1. Unter Windows 10 oder 11 (x64) [Python 3.13](https://www.python.org/downloads/windows/) mit der Option **Add Python to PATH** installieren.
 2. Die [Codex CLI](https://developers.openai.com/codex/cli/) für Windows installieren. Im Terminal `codex` starten und die Anmeldung mit ChatGPT wählen. In einem neuen Terminal prüfen, dass `python --version` und `codex --version` funktionieren.
-3. Auf GitHub **Code → Download ZIP** wählen und das Archiv vollständig in einen beschreibbaren Ordner entpacken.
-4. **start.bat** doppelklicken. Beim ersten Start werden Python-Pakete in einer eigenen Umgebung installiert. Das kann einige Minuten dauern.
-5. Optional für deutsche Spracheingabe **install-voice.bat** ausführen. Die Datei lädt [Whisper Small](https://huggingface.co/Systran/faster-whisper-small) von Hugging Face herunter (ca. 486 MB) und prüft die SHA-256-Werte. Textchat funktioniert ohne Modell-Download.
+3. Unter **Releases → Latest → Assets** die Datei **Codex-Chat-Setup.exe** herunterladen und starten. Das Setup ist nicht digital signiert. Windows kann eine Warnung zum unbekannten Herausgeber anzeigen.
+4. Das Setup installiert für das aktuelle Windows-Konto in `%LOCALAPPDATA%\Programs\Codex Chat` und erstellt automatisch ein Symbol auf dem Desktop und im Startmenü. Die Installation benötigt keine Administratorrechte. Bei einem bereits vorhandenen gleichnamigen Desktop-Symbol erhält der neue Link den Zusatz „(installiert)“.
+5. **Codex Chat** doppelklicken. Beim ersten Start werden Python-Pakete in einer eigenen Umgebung installiert. Das kann einige Minuten dauern.
+6. Optional im Startmenü **Codex Chat → Spracheingabe installieren** wählen. Das lädt [Whisper Small](https://huggingface.co/Systran/faster-whisper-small) von Hugging Face herunter (ca. 486 MB) und prüft die SHA-256-Werte.
 
-Für eine Desktop-Verknüpfung optional im entpackten Ordner in PowerShell `powershell.exe -NoProfile -File .\shortcut.ps1` ausführen. Alternativ per Rechtsklick auf **start.bat** eine Verknüpfung erstellen.
+Für Updates alle Chat-Tabs schließen und das neue Setup ausführen. Zum Entfernen **Einstellungen → Apps → Installierte Apps → Codex Chat** verwenden. Die Codex CLI, ihre Anmeldung und die dort gespeicherten Chats bleiben erhalten. Eigene Projekte außerhalb des Installationsordners speichern.
+
+### Alternative ohne Setup
+
+Das ZIP vollständig in einen beschreibbaren Ordner entpacken und **start.bat** ausführen. Optional **install-voice.bat** für das Diktat starten. Für eine Desktop-Verknüpfung per Rechtsklick auf **start.bat** eine Verknüpfung erstellen. Das ZIP enthält zusätzlich Tests und den Quelltext des Installers.
 
 **Datenschutz und Zugriff.** Die Oberfläche ist an 127.0.0.1 gebunden. Wer lokal auf den laufenden Server zugreifen kann, kann die angemeldete CLI nutzen. Den Port nicht freigeben oder weiterleiten. Nachrichten und Projektkontext werden über die eigene Codex CLI verarbeitet. Abhängig vom Konto können Kosten oder Kontingentverbrauch entstehen.
 
@@ -46,7 +51,7 @@ Das Protokollschema lässt sich bei Bedarf mit `codex app-server generate-json-s
 
 ## Prüfungen in PowerShell
 
-Im Projektordner ausführen. Der Browser-Test nutzt Port 18765 und eine simulierte deutsche Stimme (Microsoft Hedda Desktop).
+Im entpackten Quellcode nach dem ersten Start ausführen. Der Browser-Test nutzt Port 18765 und eine simulierte deutsche Stimme (Microsoft Hedda Desktop).
 
 ```powershell
 .\.venv\Scripts\python -m compileall -q .

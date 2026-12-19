@@ -1,0 +1,114 @@
+Unicode true
+RequestExecutionLevel user
+!include "MUI2.nsh"
+!include "LogicLib.nsh"
+!define VERSION "1.1.0"
+!define UNKEY "Software\Microsoft\Windows\CurrentVersion\Uninstall\CodexChatUI"
+Name "Codex Chat"
+BrandingText "Codex Chat ${VERSION}"
+InstallDir "$LOCALAPPDATA\Programs\Codex Chat"
+Var desktopLink
+Var menuDir
+
+!ifdef TEST
+OutFile ".tmp\Setup-Test.exe"
+!else
+OutFile ".tmp\Codex-Chat-Setup.exe"
+!endif
+
+!define MUI_WELCOMEPAGE_TITLE "Codex Chat für Windows"
+!define MUI_WELCOMEPAGE_TEXT "Dieses Setup installiert Codex Chat für dein Windows-Konto und erstellt Verknüpfungen auf dem Desktop und im Startmenü.$\r$\n$\r$\nDu benötigst Python 3.13 und die Codex CLI im PATH. Melde dich über die Codex CLI mit deinem ChatGPT-Konto an.$\r$\n$\r$\nSchließe vor einem Update alle Codex-Chat-Tabs."
+!insertmacro MUI_PAGE_WELCOME
+!insertmacro MUI_PAGE_INSTFILES
+!define MUI_FINISHPAGE_TEXT "Starte Codex Chat über das Desktop-Symbol. Beim ersten Start werden Python-Pakete aus dem Internet installiert.$\r$\n$\r$\nFür das optionale Diktat findest du im Startmenü den Eintrag Spracheingabe installieren."
+!insertmacro MUI_PAGE_FINISH
+!insertmacro MUI_UNPAGE_CONFIRM
+!insertmacro MUI_UNPAGE_INSTFILES
+!insertmacro MUI_LANGUAGE "German"
+
+Function .onInit
+  SetShellVarContext current
+  !ifdef TEST
+    StrCpy $INSTDIR "$EXEDIR\Test Programme\Codex Chat"
+    StrCpy $desktopLink "$EXEDIR\Test Desktop\Codex Chat.lnk"
+    StrCpy $menuDir "$EXEDIR\Test Menu\Codex Chat"
+    CreateDirectory "$EXEDIR\Test Desktop"
+  !else
+    StrCpy $INSTDIR "$LOCALAPPDATA\Programs\Codex Chat"
+    StrCpy $menuDir "$SMPROGRAMS\Codex Chat"
+    ReadRegStr $desktopLink HKCU "${UNKEY}" "DesktopLink"
+    StrCmp $desktopLink "" 0 done
+    StrCpy $desktopLink "$DESKTOP\Codex Chat.lnk"
+    IfFileExists "$desktopLink" 0 done
+    StrCpy $desktopLink "$DESKTOP\Codex Chat (installiert).lnk"
+    done:
+  !endif
+FunctionEnd
+
+Section "Codex Chat"
+  SetOutPath "$INSTDIR"
+  File "server.py" "voice.py" "bridge.py" "rpc.py" "requirements.txt"
+  File "start.bat" "install-voice.bat" "install_voice.py" "README.md"
+  File "markdown-it.LICENSE" "highlight.LICENSE"
+  SetOutPath "$INSTDIR\static"
+  File "static\*.js" "static\style.css" "static\index.html" "static\codex.ico"
+  SetOutPath "$INSTDIR"
+  WriteUninstaller "$INSTDIR\Uninstall.exe"
+  CreateDirectory "$menuDir"
+  ClearErrors
+  CreateShortcut "$desktopLink" "$INSTDIR\start.bat" "" "$INSTDIR\static\codex.ico"
+  CreateShortcut "$menuDir\Codex Chat.lnk" "$INSTDIR\start.bat" "" "$INSTDIR\static\codex.ico"
+  CreateShortcut "$menuDir\Spracheingabe installieren.lnk" "$INSTDIR\install-voice.bat" "" "$INSTDIR\static\codex.ico"
+  CreateShortcut "$menuDir\Deinstallieren.lnk" "$INSTDIR\Uninstall.exe"
+  IfErrors 0 linksOK
+    MessageBox MB_ICONEXCLAMATION "Eine Verknüpfung konnte nicht erstellt werden. Starte $INSTDIR\start.bat." /SD IDOK
+  linksOK:
+  !ifndef TEST
+    WriteRegStr HKCU "${UNKEY}" "DisplayName" "Codex Chat"
+    WriteRegStr HKCU "${UNKEY}" "DisplayVersion" "${VERSION}"
+    WriteRegStr HKCU "${UNKEY}" "InstallLocation" "$INSTDIR"
+    WriteRegStr HKCU "${UNKEY}" "DisplayIcon" "$INSTDIR\static\codex.ico"
+    WriteRegStr HKCU "${UNKEY}" "DesktopLink" "$desktopLink"
+    WriteRegStr HKCU "${UNKEY}" "UninstallString" '"$INSTDIR\Uninstall.exe"'
+    WriteRegDWORD HKCU "${UNKEY}" "NoModify" 1
+    WriteRegDWORD HKCU "${UNKEY}" "NoRepair" 1
+  !endif
+SectionEnd
+
+Section "Uninstall"
+  SetShellVarContext current
+  !ifndef TEST
+    StrCmp $INSTDIR "$LOCALAPPDATA\Programs\Codex Chat" +2
+    Abort
+    StrCpy $menuDir "$SMPROGRAMS\Codex Chat"
+    ReadRegStr $desktopLink HKCU "${UNKEY}" "DesktopLink"
+    StrCmp $desktopLink "$DESKTOP\Codex Chat.lnk" removeLink
+    StrCmp $desktopLink "$DESKTOP\Codex Chat (installiert).lnk" removeLink skipLink
+    removeLink:
+      Delete "$desktopLink"
+    skipLink:
+    DeleteRegKey HKCU "${UNKEY}"
+    Delete "$menuDir\Codex Chat.lnk"
+    Delete "$menuDir\Spracheingabe installieren.lnk"
+    Delete "$menuDir\Deinstallieren.lnk"
+    RMDir "$menuDir"
+    Delete "$INSTDIR\server.py"
+    Delete "$INSTDIR\bridge.py"
+    Delete "$INSTDIR\rpc.py"
+    Delete "$INSTDIR\voice.py"
+    Delete "$INSTDIR\install_voice.py"
+    Delete "$INSTDIR\start.bat"
+    Delete "$INSTDIR\install-voice.bat"
+    Delete "$INSTDIR\requirements.txt"
+    Delete "$INSTDIR\README.md"
+    Delete "$INSTDIR\markdown-it.LICENSE"
+    Delete "$INSTDIR\highlight.LICENSE"
+    Delete "$INSTDIR\Uninstall.exe"
+    RMDir /r "$INSTDIR\static"
+    RMDir /r "$INSTDIR\.venv"
+    RMDir /r "$INSTDIR\.tmp"
+    RMDir /r "$INSTDIR\__pycache__"
+    RMDir /r "$INSTDIR\speech-model"
+    RMDir "$INSTDIR"
+  !endif
+SectionEnd
