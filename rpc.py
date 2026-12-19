@@ -34,6 +34,7 @@ class Rpc:
         pipe = asyncio.subprocess.PIPE
         self.proc = await self.factory(
             shutil.which("codex.exe") or "codex.exe", "app-server",
+            "--enable", "default_mode_request_user_input",
             stdin=pipe, stdout=pipe, limit=128 * 1024**2,
             creationflags=subprocess.CREATE_NO_WINDOW)
         try:

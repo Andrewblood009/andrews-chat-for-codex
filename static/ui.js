@@ -54,41 +54,116 @@ export function quota(value = limits) {
 setInterval(() => quota(), 1000)
 
 const queue = []
+const dialog = $('approval')
 export function approval(request, api) {
   queue.push(request)
   if (queue.length === 1) show(api)
 }
+function next(api) {
+  dialog.close()
+  queue.shift()
+  if (queue.length) show(api)
+}
+export function resolved(id,api) {
+  const pos = queue.findIndex(q=>q.id===id)
+  if (pos<0) return
+  const req = queue[pos]
+  if (req.method==='item/tool/requestUserInput') {
+    req.expired = true
+    if (!pos) req.update()
+  } else if (pos) queue.splice(pos,1)
+  else next(api)
+}
 function show(api) {
-  const {params,method,id} = queue[0], dialog = $('approval')
-  dialog.querySelector('pre').textContent = method + '\n' + JSON.stringify(params,null,2)
-  const form = dialog.querySelector('div')
+  const req = queue[0], {params,method,id} = req
+  const question = method==='item/tool/requestUserInput'
+  const form = dialog.querySelector('div'), pre = dialog.querySelector('pre')
+  const allow = $('allow'), deny = $('deny'), error = el('output')
+  dialog.querySelector('h3').textContent = question?'Codex fragt nach':'Codex benötigt deine Entscheidung'
+  pre.hidden = question
+  pre.textContent = question?'':method+'\n'+JSON.stringify(params,null,2)
   form.replaceChildren()
-  const fields = (params.questions || []).map(q => {
-    const input = el('input')
-    input.type = q.isSecret ? 'password' : 'text'
-    input.placeholder = q.question
-    form.append(input)
-    return [q.id,input]
+  const hint = el('small')
+  form.append(hint)
+  const fields = (params.questions || []).map(q=>{
+    const box = el('fieldset'), input = el('input')
+    box.append(el('legend',q.header),el('p',q.question))
+    input.type = q.isSecret?'password':'text'
+    input.placeholder = 'Eigene Antwort …'
+    input.autocomplete = 'off'
+    input.setAttribute('aria-label',q.question)
+    const buttons = []
+    function select(active) {
+      buttons.forEach(b=>b.setAttribute('aria-pressed',String(b===active)))
+    }
+    for (const opt of q.options || []) {
+      const choice = button(opt.label,()=>{
+        input.value = opt.label
+        select(choice)
+        validate()
+      })
+      choice.className = 'choice'
+      choice.setAttribute('aria-pressed','false')
+      choice.append(el('small',opt.description))
+      buttons.push(choice)
+      box.append(choice)
+    }
+    input.oninput = ()=>{ select(null); validate() }
+    box.append(input)
+    form.append(box)
+    return {q,input}
   })
   const json = el('input')
   if (params.requestedSchema) {
     json.placeholder = 'Antwort als JSON'
     form.append(json)
   }
-  async function respond(allow) {
-    const answers = Object.fromEntries(fields.map(([k,v]) => [k,{answers:[v.value]}]))
-    let content = null
-    if (allow && params.requestedSchema) {
-      try { content = JSON.parse(json.value) }
-      catch { json.placeholder = 'Gültiges JSON erforderlich'; json.value = ''; return }
-    }
-    dialog.close()
-    queue.shift()
-    if (queue.length) show(api)
-    await api('answer',{key:id,allow,answers,content})
+  form.append(error)
+  const secret = fields.some(f=>f.q.isSecret)
+  let sending = false
+  function validate() {
+    allow.disabled = sending || (question && (!fields.length ||
+      fields.some(f=>!f.input.value.trim()) || (req.expired && secret)))
+    deny.disabled = sending
   }
-  $('allow').onclick = () => respond(true)
-  $('deny').onclick = () => respond(false)
-  dialog.oncancel = e => { e.preventDefault(); respond(false) }
+  req.update = ()=>{
+    hint.textContent = !question?'':req.expired?
+      'Codex hat die Anfrage geschlossen. Du kannst deine Antwort als Entwurf übernehmen.':
+      params.isBlocking?'Codex wartet auf deine Antwort.':'Codex kann während deiner Antwort weiterarbeiten.'
+    allow.textContent = !question?'Erlauben':req.expired?'Als Entwurf übernehmen':'Antwort senden'
+    deny.textContent = !question?'Ablehnen':req.expired?'Schließen':'Aufgabe stoppen'
+    validate()
+  }
+  async function respond(ok) {
+    if (sending) return
+    sending = true
+    validate()
+    try {
+      if (question && req.expired) {
+        if (ok && !secret) {
+          const text = fields.map(({q,input})=>q.question+'\n'+input.value).join('\n\n')
+          const prompt = $('prompt')
+          prompt.value = [prompt.value,text].filter(Boolean).join('\n\n')
+          prompt.dispatchEvent(new Event('input'))
+        }
+      } else if (question && !ok) {
+        await api('stop',{id:params.threadId,turn:params.turnId})
+      } else {
+        const answers = Object.fromEntries(fields.map(({q,input})=>[q.id,{answers:[input.value]}]))
+        const content = ok && params.requestedSchema ? JSON.parse(json.value) : null
+        await api('answer',{key:id,allow:ok,answers,content})
+      }
+      if (queue[0]===req) next(api)
+    } catch (e) {
+      sending = false
+      error.textContent = e.message
+      if (queue[0]===req) validate()
+    }
+  }
+  allow.onclick = ()=>respond(true)
+  deny.onclick = ()=>respond(false)
+  dialog.oncancel = e=>e.preventDefault()
+  req.update()
   dialog.showModal()
+  if (question) fields[0]?.input.focus()
 }

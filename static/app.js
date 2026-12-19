@@ -1,5 +1,5 @@
 import {updates} from './refresh.js'
-import {$,notice,approval} from './ui.js'
+import {$,notice,approval,resolved} from './ui.js'
 import {history,stream} from './chat.js'
 import {dictation} from './voice.js'
 import {sidebar} from './sidebar.js'
@@ -37,9 +37,10 @@ function controls() {
   const busy = !!state.run || state.lock || state.voice
   $('mic').disabled = state.lock
   $('cancel').disabled = !!state.voice
-  $('send').disabled = busy || !$('model').value || !input.value.trim()
+  $('send').disabled = state.lock || state.voice || !$('model').value || !input.value.trim()
   $('new').disabled = busy
-  $('send').hidden = !!state.run
+  $('send').hidden = !!state.run && !input.value.trim()
+  $('send').title = state.run ? 'Während der Arbeit antworten (Enter)' : 'Senden (Enter)'
   $('stop').hidden = !state.run
   $('busy').hidden = !state.run && !state.lock
   $('busy').textContent = state.run ? 'Codex arbeitet ...' : 'Wird geladen ...'
@@ -101,6 +102,11 @@ async function send() {
   controls()
   notice()
   try {
+    if (state.run) {
+      await api('steer',{id:state.thread.id,turn:state.run,text})
+      input.value=''
+      return
+    }
     if (branch?.last) display(await api('fork',{id:state.thread.id,last:branch.last}),true)
     else if (!state.thread || branch) display(await api('new',{cwd,model}),true)
     localStorage.cwd = cwd
@@ -162,6 +168,7 @@ ws.onmessage = ({data:raw})=>{
   if (event==='ready') return ready(data)
   if (event==='fatal') return notice(data)
   if (event==='quota') return refresh.push(data)
+  if (event==='resolved') return resolved(data,api)
   if (event==='request') return approval(data,api)
   if (!state.thread || data.threadId!==state.thread.id) return
   if (event==='thread/name/updated' && data.threadName) $('title').textContent = data.threadName

@@ -27,6 +27,12 @@ Doppelklick auf **Codex Chat** auf dem Desktop oder auf **start.bat**. Die Oberf
 
 Vorausgesetzt sind Python 3.11 oder neuer und eine eingerichtete, angemeldete Codex CLI im PATH. Getestet mit Python 3.13 und Codex 0.179.0. Beim ersten Start richtet die Batchdatei bei Bedarf die lokale .venv ein. Für den Paketdownload und die Codex-Dienste ist Internet erforderlich. Die Weboberfläche einschließlich Markdown und Highlighting wird lokal ausgeliefert.
 
+## Rückfragen
+
+Bei einer strukturierten Rückfrage eine Option auswählen oder selbst schreiben. Erst **Antwort senden** übermittelt die Eingaben. Esc sendet nichts. **Aufgabe stoppen** unterbricht den Turn. Bei nicht blockierenden Fragen kann Codex weiterarbeiten. Schließt die CLI eine Frage vorzeitig, können nicht geheime Antworten als Entwurf übernommen werden. Antworten auf normale Textfragen lassen sich auch während eines laufenden Turns über das Eingabefeld senden.
+
+Die App aktiviert die experimentelle CLI-Funktion `default_mode_request_user_input` nur für ihren eigenen Prozess. Die lokalen Codex-Einstellungen bleiben unverändert.
+
 ## Bedienung
 
 - Für einen neuen Chat einen absoluten Projektpfad eingeben oder einen bekannten Ordner auswählen. Codex lädt die Projektanweisungen. Die Modellauswahl zeigt alle sichtbaren Einträge von model/list der angemeldeten CLI, einschließlich älterer Modelle. Die Reasoning-Stufen stammen aus derselben Antwort.

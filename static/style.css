@@ -99,6 +99,13 @@ textarea:focus-visible{outline:none}
 #branch{color:var(--accent)}
 dialog{background:var(--panel);border:1px solid #454661;border-radius:16px;width:min(480px,95vw);padding:24px}
 dialog::backdrop{background:#0009}
+#approval fieldset{margin:14px 0;padding:12px;border:1px solid var(--line);border-radius:12px}
+#approval legend{color:var(--mint);padding:0 6px}
+#approval .choice{display:block;width:100%;text-align:left;border:1px solid var(--line);margin:7px 0}
+#approval .choice small{display:block}
+#approval .choice[aria-pressed=true]{border-color:var(--mint);background:#193433}
+#approval fieldset input{margin:6px 0 0}
+#approval output{display:block;color:#ffbeac;margin:8px 0}
 dialog input{width:100%;margin-bottom:14px}
 dialog pre{white-space:pre-wrap;overflow-wrap:anywhere;max-height:45vh}
 article{margin:22px 0;min-width:0;overflow-wrap:anywhere}

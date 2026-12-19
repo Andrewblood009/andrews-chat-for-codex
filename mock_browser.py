@@ -37,6 +37,12 @@ def check_actions(browser, url):
             elif action == 'send':
                 result = 'new'
                 event('turn/started', dict(threadId='copy',turn=dict(id='new')))
+                questions = [dict(id="q1", header="Layout",question="Welche Ansicht?",
+                                  options=[dict(label="Liste", description="Kompakt")]),
+                             dict(id="q2",header="Titel",question="Welcher Titel?")]
+                event('request',dict(id=10,method='item/tool/requestUserInput',
+                                     params=dict(questions=questions,isBlocking=True,
+                                                 threadId='copy',turnId='new')))
                 event('request',dict(id=11,method='item/commandExecution/requestApproval',
                                      params=dict(command='echo ok')))
             elif action == 'stop':
@@ -69,7 +75,24 @@ def check_actions(browser, url):
     assert page.locator('#prompt').input_value() == 'two'
     page.locator('#prompt').fill('changed')
     page.locator('#send').click()
-    page.locator('#deny').click()
+    page.locator('#approval fieldset').first.wait_for()
+    page.keyboard.press('Escape')
+    page.wait_for_timeout(500)
+    assert page.locator('#approval').is_visible()
+    assert page.locator('#allow').is_disabled()
+    assert not any(a=='answer' for a,_ in calls)
+    page.locator('#approval .choice').click()
+    assert page.locator('#allow').is_disabled()
+    page.locator('#approval fieldset input').last.fill('Mein Titel')
+    assert not any(a=='answer' for a,_ in calls)
+    page.locator('#allow').click()
+    page.get_by_text('Ablehnen',exact=True).click()
+    answers = [p for a,p in calls if a=='answer']
+    assert answers[0]['answers']=={'q1':{'answers':['Liste']},'q2':{'answers':['Mein Titel']}}
+    page.locator('#prompt').fill('Meine Antwort')
+    page.locator('#send').click()
+    page.wait_for_function("() => !document.querySelector('#prompt').value")
+    assert dict(calls)['steer']==dict(id='copy',turn='new',text='Meine Antwort')
     page.locator('#stop').click()
     page.locator('#notice').wait_for()
     page.wait_for_function("document.querySelector('#primary b').textContent === '76 % frei'")

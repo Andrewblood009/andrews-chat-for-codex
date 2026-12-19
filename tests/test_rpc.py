@@ -81,6 +81,7 @@ def test_correlation_errors_and_close():
     ("rename","thread/name/set",{"name":"Küche"}),
     ("archive","thread/archive",{}), ("restore","thread/unarchive",{}),
     ("stop","turn/interrupt",{"turnId":"t"}),
+    ("steer","turn/steer",{"expectedTurnId":"t","input":[{"type":"text","text":"Hallo"}]}),
     ("fork","thread/fork",{"lastTurnId":"old"}), ("resume","thread/resume",{}),
     ("send","turn/start",{"input":[{"type":"text","text":"Hallo"}],"model":"m","effort":"high"})
 ])
@@ -129,6 +130,27 @@ def test_notifications_and_request():
     req = {"method":"item/permissions/requestApproval","params":{"permissions":{"network":{}}}}
     assert decision(req,{"allow":True}) == {"permissions":{"network":{}},"scope":"turn"}
     assert decision(req,{})["permissions"] == {}
+
+
+def test_questions_require_explicit_answers():
+    async def check():
+        bridge, proc = await setup()
+        req = dict(id=14, method="item/tool/requestUserInput",
+                   params=dict(questions=[dict(id="q")], isBlocking=True))
+        await bridge.dispatch(req)
+        initial = len(proc.sent)
+        for reply in [{}, {"q":{"answers":[" "]}}]:
+            with pytest.raises(ValueError):
+                await bridge.handle("answer", dict(key=14, allow=True, answers=reply))
+        assert len(proc.sent) == initial and 14 in bridge.requests
+        answer = {"q":{"answers":["Ja"]}}
+        await bridge.handle("answer", dict(key=14, allow=True, answers=answer))
+        assert proc.sent[-1] == {"id":14,"result":{"answers":answer}}
+        await bridge.dispatch(dict(req,id=15))
+        await bridge.dispatch(dict(method="serverRequest/resolved",params=dict(requestId=15)))
+        assert 15 not in bridge.requests
+        await bridge.rpc.close()
+    asyncio.run(check())
 
 
 def test_quota():

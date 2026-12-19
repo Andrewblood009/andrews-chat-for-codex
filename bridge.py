@@ -37,7 +37,14 @@ def decision(req, answer):
     if method == "item/permissions/requestApproval":
         return {"permissions": req["params"]["permissions"] if ok else {}, "scope": "turn"}
     if method == "item/tool/requestUserInput":
-        return {"answers": answer.get("answers", {}) if ok else {}}
+        answers = answer.get("answers", {})
+        questions = req["params"]["questions"]
+        if not ok or not questions or any(
+                not any(isinstance(v, str) and v.strip()
+                        for v in answers.get(q["id"], {}).get("answers", []))
+                for q in questions):
+            raise ValueError("Bitte jede Frage beantworten.")
+        return {"answers": answers}
     if method == "mcpServer/elicitation/request":
         return {"action": "accept" if ok else "decline", "content": answer.get("content")}
     if method in ("execCommandApproval", "applyPatchApproval"):
@@ -59,6 +66,10 @@ class Bridge:
                 return
             self.requests[key] = msg
             await self.push({"event": "request", "data": msg})
+        elif msg["method"] == "serverRequest/resolved":
+            key = msg["params"]["requestId"]
+            if self.requests.pop(key, None):
+                await self.push({"event": "resolved", "data": key})
         elif data := event_data(msg):
             await self.push(data)
 
@@ -75,7 +86,11 @@ class Bridge:
         call = self.rpc.call
         if action == "answer":
             key = p["key"]
-            await self.rpc.send({"id": key, "result": decision(self.requests.pop(key), p)})
+            if key not in self.requests:
+                raise ValueError("Codex hat diese Anfrage bereits geschlossen.")
+            result = decision(self.requests[key], p)
+            self.requests.pop(key)
+            await self.rpc.send({"id": key, "result": result})
             return
         if action == "quota":
             return quota((await call("account/rateLimits/read"))["rateLimits"])
@@ -95,6 +110,9 @@ class Bridge:
                 args["turnId"] = p["turn"]
             await call(ACTIONS[action], args)
             return
+        if action == "steer":
+            args.update(expectedTurnId=p["turn"], input=[{"type": "text", "text": p["text"]}])
+            return await call("turn/steer", args)
         if action == "send":
             args.update(model=p["model"], effort=p.get("effort"),
                         input=[{"type": "text", "text": p["text"]}])

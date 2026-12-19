@@ -2,7 +2,7 @@ Unicode true
 RequestExecutionLevel user
 !include "MUI2.nsh"
 !include "LogicLib.nsh"
-!define VERSION "1.1.0"
+!define VERSION "1.2.0"
 !define UNKEY "Software\Microsoft\Windows\CurrentVersion\Uninstall\CodexChatUI"
 Name "Codex Chat"
 BrandingText "Codex Chat ${VERSION}"
