@@ -1,0 +1,118 @@
+from datetime import datetime
+from pathlib import Path
+
+SOURCES = ["cli", "vscode", "exec", "appServer", "subAgent", "subAgentReview",
+           "subAgentCompact", "subAgentThreadSpawn", "subAgentOther", "unknown"]
+ACTIONS = {"rename": "thread/name/set", "archive": "thread/archive",
+           "restore": "thread/unarchive", "stop": "turn/interrupt"}
+REQUESTS = {"item/commandExecution/requestApproval", "item/fileChange/requestApproval",
+            "item/permissions/requestApproval", "execCommandApproval", "applyPatchApproval",
+            "item/tool/requestUserInput", "mcpServer/elicitation/request"}
+
+
+def quota(snapshot):
+    result = {}
+    for key in ("primary", "secondary"):
+        window = snapshot.get(key)
+        if window:
+            reset = window.get("resetsAt")
+            result[key] = {
+                "left": min(100, max(0, 100 - window["usedPercent"])),
+                "reset": datetime.fromtimestamp(reset).astimezone().isoformat()
+                if reset is not None else None}
+    return result
+
+
+def event_data(msg):
+    method, params = msg["method"], msg.get("params") or {}
+    if method == "account/rateLimits/updated":
+        return {"event": "quota", "data": quota(params["rateLimits"])}
+    if method.startswith(("turn/", "item/", "thread/")) or method == "error":
+        return {"event": method, "data": params}
+
+
+def decision(req, answer):
+    method = req["method"]
+    ok = answer.get("allow") is True
+    if method == "item/permissions/requestApproval":
+        return {"permissions": req["params"]["permissions"] if ok else {}, "scope": "turn"}
+    if method == "item/tool/requestUserInput":
+        return {"answers": answer.get("answers", {}) if ok else {}}
+    if method == "mcpServer/elicitation/request":
+        return {"action": "accept" if ok else "decline", "content": answer.get("content")}
+    if method in ("execCommandApproval", "applyPatchApproval"):
+        return {"decision": "approved" if ok else "abort"}
+    return {"decision": "accept" if ok else "decline"}
+
+
+class Bridge:
+    def __init__(self, push):
+        self.push = push
+        self.requests = {}
+
+    async def dispatch(self, msg):
+        if "id" in msg:
+            key = msg["id"]
+            if msg["method"] not in REQUESTS:
+                await self.rpc.send({"id": key, "error": {
+                    "code": -32601, "message": "Client method unavailable"}})
+                return
+            self.requests[key] = msg
+            await self.push({"event": "request", "data": msg})
+        elif data := event_data(msg):
+            await self.push(data)
+
+    async def pages(self, method, **params):
+        rows = []
+        while True:
+            page = await self.rpc.call(method, params)
+            rows.extend(page["data"])
+            if not page.get("nextCursor"):
+                return rows
+            params["cursor"] = page["nextCursor"]
+
+    async def handle(self, action, p):
+        call = self.rpc.call
+        if action == "answer":
+            key = p["key"]
+            await self.rpc.send({"id": key, "result": decision(self.requests.pop(key), p)})
+            return
+        if action == "quota":
+            return quota((await call("account/rateLimits/read"))["rateLimits"])
+        if action == "models":
+            models = await self.pages("model/list", includeHidden=False)
+            return [model for model in models if not model.get("hidden")]
+        if action == "list":
+            rows = await self.pages("thread/list", archived=p["archived"],
+                                    sourceKinds=SOURCES, limit=100)
+            return [{k: row.get(k) for k in ("cwd", "id", "name", "preview", "updatedAt")}
+                    for row in rows]
+        args = {"threadId": p.get("id")}
+        if action in ACTIONS:
+            if action == "rename":
+                args["name"] = p["name"].strip()
+            if action == "stop":
+                args["turnId"] = p["turn"]
+            await call(ACTIONS[action], args)
+            return
+        if action == "send":
+            args.update(model=p["model"], effort=p.get("effort"),
+                        input=[{"type": "text", "text": p["text"]}])
+            return (await call("turn/start", args))["turn"]["id"]
+        if action == "new":
+            cwd = Path(p["cwd"])
+            if not cwd.is_absolute() or not cwd.is_dir():
+                raise ValueError("Bitte einen vorhandenen absoluten Projektpfad eingeben.")
+            args = {"cwd": str(cwd), "model": p["model"]}
+        elif action == "fork" and p.get("last"):
+            args["lastTurnId"] = p["last"]
+        method = {"new": "thread/start", "resume": "thread/resume", "fork": "thread/fork"}[action]
+        info = await call(method, args)
+        thread = info["thread"]
+        if thread.get("historyMode") == "paginated" or info.get("turnsBackwardsCursor") or info.get("itemsBackwardsCursor") or any(
+                t.get("itemsView", "full") != "full" for t in thread["turns"]):
+            if action != "new":
+                thread["turns"] = await self.pages("thread/turns/list", threadId=thread["id"],
+                                                   itemsView="full", sortDirection="asc")
+        thread.update(model=info.get("model"), reasoningEffort=info.get("reasoningEffort"))
+        return thread

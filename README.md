@@ -1,0 +1,64 @@
+# Codex Chat für Windows
+
+Deutschsprachige, unabhängige Browseroberfläche für die OpenAI Codex CLI. Mit Live-Antworten, Chatverlauf, Modellwahl, Kontingentanzeige und optionalem lokalem Diktat. **Der Chat verwendet die OpenAI-Modelle der Codex CLI.** Melde dich in der CLI mit deinem eigenen ChatGPT-Konto mit Codex-Zugang an. Modelle, Chats und Kontingente stammen aus dieser Anmeldung. Für den Textchat musst du kein lokales KI-Modell herunterladen.
+
+Whisper ist ausschließlich für das optionale Mikrofon zuständig. Es wandelt Sprache auf deinem PC in einen bearbeitbaren Text um. Die Antwort erzeugt Codex.
+
+## Installation
+
+1. Unter Windows 10 oder 11 (x64) [Python 3.13](https://www.python.org/downloads/windows/) mit der Option **Add Python to PATH** installieren.
+2. Die [Codex CLI](https://developers.openai.com/codex/cli/) für Windows installieren. Im Terminal `codex` starten und die Anmeldung mit ChatGPT wählen. In einem neuen Terminal prüfen, dass `python --version` und `codex --version` funktionieren.
+3. Auf GitHub **Code → Download ZIP** wählen und das Archiv vollständig in einen beschreibbaren Ordner entpacken.
+4. **start.bat** doppelklicken. Beim ersten Start werden Python-Pakete in einer eigenen Umgebung installiert. Das kann einige Minuten dauern.
+5. Optional für deutsche Spracheingabe **install-voice.bat** ausführen. Die Datei lädt [Whisper Small](https://huggingface.co/Systran/faster-whisper-small) von Hugging Face herunter (ca. 486 MB) und prüft die SHA-256-Werte. Textchat funktioniert ohne Modell-Download.
+
+Für eine Desktop-Verknüpfung optional im entpackten Ordner in PowerShell `powershell.exe -NoProfile -File .\shortcut.ps1` ausführen. Alternativ per Rechtsklick auf **start.bat** eine Verknüpfung erstellen.
+
+**Datenschutz und Zugriff.** Die Oberfläche ist an 127.0.0.1 gebunden. Wer lokal auf den laufenden Server zugreifen kann, kann die angemeldete CLI nutzen. Den Port nicht freigeben oder weiterleiten. Nachrichten und Projektkontext werden über die eigene Codex CLI verarbeitet. Abhängig vom Konto können Kosten oder Kontingentverbrauch entstehen.
+
+## Start und Ende
+
+Doppelklick auf **Codex Chat** auf dem Desktop oder auf **start.bat**. Die Oberfläche öffnet sich unter http://127.0.0.1:8765 im Standardbrowser. Beim Start öffnet die Batchdatei den Browser einmal. Weitere Starts derselben Instanz werden ignoriert. Nach dem Schließen des letzten Chat-Tabs beendet sich der Server nach einer kurzen Wartezeit für ein mögliches Neuladen. Alternativ im Konsolenfenster Strg+C drücken.
+
+Vorausgesetzt sind Python 3.11 oder neuer und eine eingerichtete, angemeldete Codex CLI im PATH. Getestet mit Python 3.13 und Codex 0.179.0. Beim ersten Start richtet die Batchdatei bei Bedarf die lokale .venv ein. Für den Paketdownload und die Codex-Dienste ist Internet erforderlich. Die Weboberfläche einschließlich Markdown und Highlighting wird lokal ausgeliefert.
+
+## Bedienung
+
+- Für einen neuen Chat einen absoluten Projektpfad eingeben oder einen bekannten Ordner auswählen. Codex lädt die Projektanweisungen. Die Modellauswahl zeigt alle sichtbaren Einträge von model/list der angemeldeten CLI, einschließlich älterer Modelle. Die Reasoning-Stufen stammen aus derselben Antwort.
+- Enter sendet, Umschalt+Enter fügt einen Zeilenumbruch ein. Stopp unterbricht einen laufenden Turn. Details zu Befehlen, Diffs und den von Codex bereitgestellten Denkschritten lassen sich aufklappen. Nachrichten und Codeblöcke sind einzeln kopierbar.
+- Die Seitenleiste gruppiert Chats nach Projekt. Die Suche prüft Titel, Vorschau und Pfad. Über ••• lassen sich Chats umbenennen, duplizieren und archivieren. Zum Fortsetzen archivierter Chats zuerst im Archiv wiederherstellen.
+- **Bearbeiten** übernimmt den Text in den Eingabebereich. Senden erzeugt per thread/fork einen Zweig bis einschließlich des vorherigen Turns. Bei der ersten Nachricht beginnt ein neuer Chat im selben Ordner. Anhänge werden nicht übernommen. Originalverlauf und vorhandene Dateiänderungen bleiben erhalten.
+- Der Header zeigt den freien Anteil beider Kontingente mit lokaler Reset-Zeit und Countdown in Tagen, Stunden, Minuten und Sekunden. Der Pfeil rechts oben lädt beide Kontingente, die aktuelle Chatliste sowie Modelle und Thinking-Stufen neu. Der Haken mit Uhrzeit bestätigt den Erfolg. Beim Öffnen lädt die Oberfläche dieselben Daten. Nach Abschluss oder Abbruch eines Turns lädt sie Kontingente und Chatliste erneut. Kontingentmeldungen von Codex werden sofort angezeigt. Der Countdown läuft lokal im Sekundentakt.
+
+## Lokales Diktat
+
+Mikrofon rechts neben der Modellauswahl anklicken oder Alt+M drücken und beim ersten Mal den Mikrofonzugriff erlauben. Das rote Quadrat oder erneut Alt+M beendet das Diktat. Esc verwirft es. Nach maximal drei Minuten endet die Aufnahme automatisch. Der Text erscheint an der Cursorposition oder ersetzt die markierte Passage. Du entscheidest, wann du sendest.
+
+Whisper Small erkennt Deutsch auf der CPU. Beim ersten Diktat dauert das Laden einige Sekunden. Das Modell liegt unter speech-model/ (Systran/faster-whisper-small). Die Oberfläche verarbeitet Mikrofonaufnahmen im Arbeitsspeicher auf diesem Rechner. Erst beim Senden geht der Nachrichtentext an Codex. Für die Aufnahme eignet sich ein aktueller Chrome oder Edge.
+
+**Gesamte Antwort kopieren** erscheint einmal pro Antwort und kopiert alle Modelltexte seit der zugehörigen Nutzernachricht in Reihenfolge, einschließlich Zwischenberichten, Tabellen und Code. Der Schalter **Schritte anzeigen** rechts neben dem Thinking-Modus blendet zusätzlich die von Codex gelieferten Denkschritte, Befehle, Ausgaben und Dateiänderungen ein und nimmt sie auch bei zugeklappten Details in die Kopie auf. Die eigene Nachricht bleibt außen vor. Die Auswahl wird lokal gespeichert. Codeblöcke lassen sich weiterhin separat kopieren.
+
+## Berechtigungen und Technik
+
+Das Backend startet pro Tab einen eigenen codex app-server über stdio. Es liest oder bearbeitet keine internen Codex-Dateien. Die CLI übernimmt die bestehende Konfiguration. Bei Vollzugriff und ausgeschalteten Rückfragen können Befehle ohne Bestätigung Dateien auch außerhalb des Projektordners verändern. Nur vertrauenswürdige Projekte öffnen. Freigabeanfragen der CLI erscheinen als Dialog. Zum Beenden schließt das Backend stdin. Ein Windows-Jobobjekt sichert die Prozessbereinigung ab.
+
+Das Protokollschema lässt sich bei Bedarf mit `codex app-server generate-json-schema --out .\schemas` erzeugen. Lokal eingebunden sind markdown-it 14.1.1 und highlight.js 11.11.1. Die Lizenztexte liegen im Projektordner.
+
+## Prüfungen in PowerShell
+
+Im Projektordner ausführen. Der Browser-Test nutzt Port 18765 und eine simulierte deutsche Stimme (Microsoft Hedda Desktop).
+
+```powershell
+.\.venv\Scripts\python -m compileall -q .
+.\.venv\Scripts\python -m pytest -q
+```
+
+Der Live-Test ruft ausschließlich Initialisierung, Modelle, Thread-Liste und Kontingent ab. Der optionale Browser-Test benötigt Google Chrome und Playwright und das installierte Sprachmodell.
+
+```powershell
+.\.venv\Scripts\python -m pip install playwright
+.\.venv\Scripts\python browser_check.py
+.\.venv\Scripts\python launch_check.py
+```
+
+Der Browser-Test startet start.bat ohne automatische Browseröffnung und prüft die Anzeige in Chrome. Schreibaktionen werden über einen simulierten WebSocket getestet.

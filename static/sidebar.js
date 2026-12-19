@@ -1,0 +1,98 @@
+import {$,el,button} from './ui.js'
+
+export function sidebar(api, state, open, fresh) {
+  let rows = [], version = 0
+  const collapsed = new Set()
+  async function reload() {
+    const id = ++version
+    const arrow = $('reload')
+    arrow.disabled = true
+    arrow.setAttribute('aria-busy','true')
+    const visible = new Promise(done=>setTimeout(done,650))
+    try {
+      await loadRows(id)
+    } finally {
+      await visible
+      if (id === version) {
+        arrow.disabled = false
+        arrow.setAttribute('aria-busy','false')
+      }
+    }
+  }
+  async function loadRows(id) {
+    const result = await api('list',{archived:$('archive').checked})
+    if (version !== id) return
+    rows = result
+    const paths = [...new Set(rows.map(r=>r.cwd))].sort()
+    const filter = $('filter'), previous = filter.value
+    filter.replaceChildren(new Option('Alle Projekte',''),...paths.map(p=>new Option(p,p)))
+    if (paths.includes(previous)) filter.value = previous
+    $('folders').replaceChildren(...paths.map(p=>new Option(p,p)))
+    render()
+  }
+  function render() {
+    const nav = $('threads'), groups = new Map(), query = $('search').value.toLowerCase()
+    nav.replaceChildren()
+    for (const r of rows) {
+      if ($('filter').value && $('filter').value !== r.cwd) continue
+      const title = r.name || r.preview || 'Neuer Chat'
+      if (!(title+' '+r.preview+' '+r.cwd).toLowerCase().includes(query)) continue
+      if (!groups.has(r.cwd)) {
+        const group = el('details')
+        group.open = !collapsed.has(r.cwd) || !!query
+        const summary = el('summary',r.cwd.split(/[\\/]/).pop() || r.cwd)
+        summary.title = r.cwd
+        group.append(summary)
+        group.ontoggle = () => group.open ? collapsed.delete(r.cwd) : collapsed.add(r.cwd)
+        groups.set(r.cwd,group)
+        nav.append(group)
+      }
+      const row = el('div',null,'row'+(state.thread?.id===r.id?' selected':''))
+      const chat = button(title,()=> $('archive').checked ? menu(r) : open('resume',{id:r.id}))
+      chat.title = title+' · '+r.cwd
+      const more = button('•••',()=>menu(r))
+      more.title = 'Chat bearbeiten'
+      row.append(chat,more)
+      groups.get(r.cwd).append(row)
+    }
+    if (!groups.size) nav.append(el('small','Keine Chats gefunden'))
+  }
+  function menu(r) {
+    if (state.run || state.lock || state.voice) return
+    const archived = $('archive').checked, id = r.id
+    $('name').value = r.name || r.preview || ''
+    $('move').textContent = archived ? 'Wiederherstellen' : 'Archivieren'
+    $('fork').hidden = $('rename').hidden = $('name').disabled = archived
+    $('dismiss').onclick = () => $('actions').close()
+    $('fork').onclick = async () => {
+      $('actions').close()
+      await open('fork',{id})
+      await reload()
+    }
+    $('rename').onclick = async () => {
+      const name = $('name').value.trim()
+      if (!name) return
+      $('actions').close()
+      await api('rename',{id,name})
+      if (id === state.thread?.id) $('title').textContent = name
+      await reload()
+    }
+    $('move').onclick = async () => {
+      $('actions').close()
+      await api(archived?'restore':'archive',{id})
+      if (id === state.thread?.id) fresh()
+      await reload()
+    }
+    $('actions').showModal()
+  }
+  $('archive').onchange = $('reload').onclick = reload
+  $('filter').onchange = $('search').oninput = render
+  $('toggle').onclick = () => document.body.classList.toggle('closed')
+  if (innerWidth<=930) {
+    document.body.classList.add('closed')
+    document.querySelector('main').addEventListener('click',e=>{
+      if (e.target!==$('toggle')) document.body.classList.add('closed')
+    })
+  }
+  return {reload, render}
+}

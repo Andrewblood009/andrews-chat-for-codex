@@ -1,0 +1,12 @@
+.venv/
+.tmp/
+__pycache__/
+.pytest_cache/
+*.log
+speech-model/
+schemas/
+.env*
+*.wav
+*.sqlite*
+*.lnk
+.codex/

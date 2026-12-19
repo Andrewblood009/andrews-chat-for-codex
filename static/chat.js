@@ -1,0 +1,156 @@
+import {addPart,clearAnswers,updatePart} from './answers.js'
+import {$,el,copy,button} from './ui.js'
+
+const md = window.markdownit({html:false,breaks:true}).disable('image')
+const json = value => JSON.stringify(value,null,2)
+function code(raw, lang = '') {
+  const box = el('figure'), top = el('figcaption',null,'line'), pre = el('pre')
+  top.append(el('span',lang || 'Text'),copy(raw))
+  const node = el('code',raw)
+  if (hljs.getLanguage(lang)) node.innerHTML = hljs.highlight(raw,{language:lang}).value
+  else if (!lang && raw.length < 15000) node.innerHTML = hljs.highlightAuto(raw).value
+  pre.append(node)
+  box.append(top,pre)
+  return box
+}
+function markdown(raw) {
+  const body = el('div',null,'markdown')
+  body.innerHTML = md.render(raw)
+  body.querySelectorAll('pre > code').forEach(node => {
+    node.parentNode.replaceWith(code(node.textContent,node.className.replace(/^language-/,'')))
+  })
+  body.querySelectorAll('a').forEach(a => {
+    if (!/^https?:\/\//i.test(a.getAttribute('href'))) a.removeAttribute('href')
+    a.target = '_blank'
+    a.rel = 'noopener noreferrer'
+  })
+  return body
+}
+
+const types = {reasoning:'Denkschritte',commandExecution:'Terminal',fileChange:'Dateiänderungen',
+  plan:'Plan',agentMessage:'Codex',userMessage:'Du',diff:'Änderungen im Turn',webSearch:'Websuche',
+  mcpToolCall:'MCP',dynamicToolCall:'Werkzeug',error:'Fehler',turnPlan:'Arbeitsschritte'}
+const rows = new Map(), dirty = new Map()
+let frame
+function schedule(turn,item) {
+  const key = turn+'/'+item.id
+  if (!rows.has(key)) rows.set(key,addPart(item))
+  dirty.set(key,{turn,item})
+  if (frame) return
+  frame = requestAnimationFrame(()=>{
+    frame = null
+    const scroll = $('scroll'), follow = scroll.scrollHeight-scroll.scrollTop-scroll.clientHeight < 90
+    for (const {turn,item} of dirty.values()) draw(turn,item)
+    dirty.clear()
+    if (follow) scroll.scrollTop = scroll.scrollHeight
+  })
+}
+let edit
+export function history(turns, onEdit) {
+  dirty.clear()
+  rows.clear()
+  clearAnswers()
+  $('welcome').hidden = !!turns.length
+  edit = onEdit
+  for (const turn of turns) {
+    for (const item of turn.items) draw(turn.id,item)
+    if (turn.error) failure(turn.id,turn.error)
+  }
+  $('scroll').scrollTop = $('scroll').scrollHeight
+}
+function describe(i) {
+  switch (i.type) {
+    case 'userMessage': return i.content.map(c => c.text ?? c.path ?? json(c)).join('\n')
+    case 'agentMessage': case 'plan': case 'error': return i.text || ''
+    case 'reasoning': return [...(i.summary||[]),...(i.content||[])].join('\n\n')
+    case 'commandExecution': return [i.command,i.aggregatedOutput,'Exit-Code: '+(i.exitCode ?? '…')].join('\n')
+    case 'fileChange': return (i.changes||[]).map(c=>c.path+'\n'+c.diff).join('\n')+'\n'+(i.output||'')
+    case 'diff': return i.diff
+    default: return json(i)
+  }
+}
+function draw(turn,i) {
+  $('welcome').hidden = true
+  const key = turn+'/'+i.id, user = i.type === 'userMessage'
+  let record = rows.get(key)
+  if (!record) {
+    record = addPart(i)
+    rows.set(key,record)
+  }
+  const {node} = record
+  const raw = describe(i), bar = el('div',null,'line'), title = types[i.type] || i.type
+  updatePart(record,i,raw,title)
+  bar.append(el('b',title))
+  if (user) bar.append(button('Bearbeiten',()=>edit(turn,i.content.filter(c=>c.type==='text').map(c=>c.text).join('\n'))))
+  if (i.type === 'agentMessage') {
+    node.replaceChildren(bar,markdown(raw))
+    return
+  }
+  bar.append(copy(raw))
+  if (user || i.type==='error') {
+    node.replaceChildren(bar,markdown(raw))
+    return
+  }
+  const block = el('details')
+  block.open = node.firstChild?.open ?? false
+  let label = title+' · '+(i.status || i.tool || raw.slice(0,80) || '…')
+  if (i.type === 'commandExecution') label = '$ '+i.command+'   ·   Exit '+(i.exitCode ?? '…')
+  block.append(el('summary',label),bar)
+  if (i.type === 'commandExecution') {
+    block.append(el('small',i.cwd),code(i.command,'powershell'),code(i.aggregatedOutput||'','plaintext'))
+  } else if (i.type === 'fileChange') {
+    for (const c of i.changes||[]) block.append(el('p',c.path+' · '+c.kind?.type),code(c.diff,'diff'))
+    if (i.output) block.append(code(i.output,'plaintext'))
+  } else if (['reasoning','plan'].includes(i.type)) block.append(markdown(raw))
+  else block.append(code(raw,i.type==='diff'?'diff':'json'))
+  node.replaceChildren(block)
+}
+function failure(turn,e) { draw(turn,{type:'error',id:'error',text:e.message || json(e)}) }
+
+function updateMessage(turn, item) {
+  const key = turn+'/'+item.id
+  const old = dirty.get(key)?.item || rows.get(key)?.item
+  dirty.delete(key)
+  const text = item.text || old?.text || ''
+  draw(turn,{...old,...item,text})
+}
+
+export function stream(event,p) {
+  const scroll = $('scroll'), follow = scroll.scrollHeight-scroll.scrollTop-scroll.clientHeight < 90
+  const turn = p.turnId || p.turn?.id
+  if (event === 'error' || p.turn?.error) failure(turn,p.error || p.turn.error)
+  if (event === 'turn/diff/updated') draw(turn,{type:'diff',id:'diff',diff:p.diff})
+  if (event === 'turn/plan/updated') draw(turn,{...p,type:'turnPlan',id:'plan'})
+  if (event === 'turn/completed') {
+    for (const item of p.turn.items || []) {
+      if (item.type === 'agentMessage') updateMessage(turn,item)
+    }
+  }
+  if (p.item?.type === 'agentMessage') {
+    updateMessage(turn,p.item)
+  } else if (p.item) {
+    const key = turn+'/'+p.item.id
+    const old = dirty.get(key)?.item || rows.get(key)?.item
+    dirty.delete(key)
+    const item = {...old,...p.item}
+    if (old?.summary?.length && !item.summary?.length) item.summary = old.summary
+    if (old?.content?.length && !item.content?.length) item.content = old.content
+    if (old?.aggregatedOutput && !item.aggregatedOutput) item.aggregatedOutput = old.aggregatedOutput
+    draw(turn,item)
+  } else if (event.startsWith('item/') && p.itemId) {
+    const type = event.split('/')[1]
+    const item = dirty.get(turn+'/'+p.itemId)?.item || rows.get(turn+'/'+p.itemId)?.item || {type,id:p.itemId}
+    if (p.changes) item.changes = p.changes
+    else if (type==='reasoning') {
+      const field = event.includes('summary')?'summary':'content'
+      const list = item[field] ||= [], index = p.summaryIndex ?? p.contentIndex ?? 0
+      list[index] = (list[index]||'')+(p.delta||'')
+    } else if (p.delta != null) {
+      const k = type==='commandExecution'?'aggregatedOutput':type==='fileChange'?'output':'text'
+      item[k] = (item[k]||'')+p.delta
+    } else if (p.stdin != null) item.aggregatedOutput = (item.aggregatedOutput||'')+p.stdin
+    else (item.events ||= []).push(p)
+    schedule(turn,item)
+  }
+  if (follow) scroll.scrollTop = scroll.scrollHeight
+}
