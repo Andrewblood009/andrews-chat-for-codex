@@ -153,6 +153,19 @@ def test_questions_require_explicit_answers():
     asyncio.run(check())
 
 
+def test_history_timestamps():
+    async def check():
+        bridge, proc = await setup()
+        proc.responses["thread/items/list"] = {"data":[dict(
+            turnId="two", item={"id":"m"}, startedAtMs=1234000, completedAtMs=1235000)]}
+        turns = [dict(id=k,items=[dict(id="m",type="agentMessage")]) for k in ("one","two")]
+        await bridge.message_times(dict(id="history",turns=turns))
+        assert "startedAtMs" not in turns[0]["items"][0]
+        assert turns[1]["items"][0]["startedAtMs"] == 1234000
+        await bridge.rpc.close()
+    asyncio.run(check())
+
+
 def test_quota():
     limits = {"primary":{"usedPercent":22,"resetsAt":1812345678},
               "secondary":{"usedPercent":101}}

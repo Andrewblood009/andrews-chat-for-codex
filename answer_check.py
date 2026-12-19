@@ -72,6 +72,22 @@ def check_answers(page):
     }""")
     assert page.locator('.model-text:visible').count() == 3
     assert page.get_by_text('Text kopieren',exact=True).count() == 0
+    assert page.locator('.message-time').count()==3
+    page.select_option('#language','en')
+    assert page.locator('#steps').inner_text()=='Show steps'
+    assert page.locator('.copy-answer').inner_text()=='Copy full answer'
+    assert page.locator('#primary b').inner_text().endswith('% left')
+    assert page.locator('#prompt').get_attribute('placeholder')=='Message Codex …'
+    assert page.evaluate('localStorage.language')=='en'
+    page.select_option('#language','de')
     assert full.count() == 1
     full.click()
     assert page.evaluate('window.copied') == 'Pruefe die Dateien.\n\nTeste jetzt.\n\nFertig.'
+    page.evaluate("""async () => {
+      const chat = await import('/static/chat.js')
+      chat.history([{id:'t',startedAt:1700000000,completedAt:1700000005,items:[
+        {type:'userMessage',content:[{text:'Hello'}],id:'u',startedAtMs:1700000001000},
+        {type:'agentMessage',id:'a',text:'Hi',phase:'final_answer'}]}],()=>{})
+    }""")
+    assert page.locator('.user time').get_attribute('datetime') == '2023-11-14T22:13:21.000Z'
+    assert page.locator('.model-text time').inner_text().startswith('≈')

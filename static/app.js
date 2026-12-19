@@ -1,3 +1,4 @@
+import {lang,t} from './locale.js'
 import {updates} from './refresh.js'
 import {$,notice,approval,resolved} from './ui.js'
 import {history,stream} from './chat.js'
@@ -17,7 +18,7 @@ const input = $('prompt')
 function api(action,params={}) {
   return new Promise((resolve,reject)=>{
     const id = ++seq
-    if (ws.readyState!==WebSocket.OPEN) throw Error('Verbindung getrennt')
+    if (ws.readyState!==WebSocket.OPEN) throw Error(t('Verbindung getrennt'))
     ws.send(JSON.stringify({id,action,params}))
     pending.set(id,{resolve,reject})
   })
@@ -40,10 +41,10 @@ function controls() {
   $('send').disabled = state.lock || state.voice || !$('model').value || !input.value.trim()
   $('new').disabled = busy
   $('send').hidden = !!state.run && !input.value.trim()
-  $('send').title = state.run ? 'Während der Arbeit antworten (Enter)' : 'Senden (Enter)'
+  $('send').title = state.run ? t('Während der Arbeit antworten (Enter)') : t('Senden (Enter)')
   $('stop').hidden = !state.run
   $('busy').hidden = !state.run && !state.lock
-  $('busy').textContent = state.run ? 'Codex arbeitet ...' : 'Wird geladen ...'
+  $('busy').textContent = state.run ? t('Codex arbeitet ...') : t('Wird geladen ...')
   $('cwd').readOnly = !!state.thread || busy
   $('branch').hidden = !branch
   input.readOnly = state.lock || !!state.voice
@@ -54,7 +55,7 @@ function edit(turn,text) {
   if (state.run || state.lock || state.voice) return
   const turns = state.thread.turns
   const index = turns.findIndex(t=>t.id===turn)
-  if (index < 0) return notice('Bitte den Chat neu öffnen.')
+  if (index < 0) return notice(t('Bitte den Chat neu öffnen.'))
   branch = {last:turns[index-1]?.id}
   input.value = text
   input.focus()
@@ -72,7 +73,8 @@ function display(thread, keep=false) {
       efforts(thread.reasoningEffort)
     }
   }
-  $('title').textContent = thread?.name || thread?.preview || 'Neuer Chat'
+  $('title').dataset.fresh = thread?'':'1'
+  $('title').textContent = thread?.name || thread?.preview || t('Neuer Chat')
   branch = null
   if (!keep) input.value = ''
   history(turns,edit)
@@ -125,14 +127,14 @@ input.onkeydown = e=>{
 }
 document.querySelectorAll('.suggest button').forEach((btn,i)=>btn.onclick=()=>{
   if (state.voice) return
-  input.value = ['Erkläre mir Aufbau und Einstiegspunkte dieses Projekts.',
-    'Prüfe den Code auf Fehler und nenne konkrete Fundstellen.',
-    'Erstelle einen Testplan für dieses Projekt.'][i]
+  input.value = [t('Erkläre mir Aufbau und Einstiegspunkte dieses Projekts.'),
+    t('Prüfe den Code auf Fehler und nenne konkrete Fundstellen.'),
+    t('Erstelle einen Testplan für dieses Projekt.')][i]
   controls()
   input.focus()
 })
 async function ready(cwd) {
-  $('status').textContent='●  Codex verbunden'
+  $('status').textContent=t('●  Codex verbunden')
   $('cwd').value = localStorage.cwd || cwd
   side.reload()
   refresh.read()
@@ -144,15 +146,15 @@ async function loadModels() {
   const version = ++modelVersion
   const result = await api('models')
   if (version !== modelVersion) return
-  if (!result.length) throw Error('Codex hat keine sichtbaren Modelle gemeldet.')
+  if (!result.length) throw Error(t('Codex hat keine sichtbaren Modelle gemeldet.'))
   const previous = $('model').value, effort = $('effort').value
   models = result
   $('model').replaceChildren(...models.map(m=>{
     const option = new Option(m.displayName,m.model)
-    option.title = m.model + (m.isDefault ? ' · Standard' : '')
+    option.title = m.model + (m.isDefault ? (lang()==='en'?' · Default':' · Standard') : '')
     return option
   }))
-  $('model').title = models.length+' Modelle aus Codex · model/list'
+  $('model').title = models.length+(lang()==='en'?' models from Codex':' Modelle aus Codex')+' · model/list'
   const keep = models.some(m=>m.model===previous)
   $('model').value = keep ? previous : (models.find(m=>m.isDefault)||models[0]).model
   efforts(keep ? effort : undefined)
@@ -179,7 +181,7 @@ ws.onmessage = ({data:raw})=>{
   }
   stream(event,data)
   if (event==='turn/completed') {
-    if (data.turn.status==='interrupted') notice('Antwort abgebrochen.')
+    if (data.turn.status==='interrupted') notice(t('Antwort abgebrochen.'))
     completed = data.turn.id
     state.run=null
     controls()
@@ -188,8 +190,8 @@ ws.onmessage = ({data:raw})=>{
   }
 }
 ws.onclose = ()=>{
-  $('status').textContent = 'Getrennt · Seite neu laden'
-  for (const task of pending.values()) task.reject(Error('Verbindung getrennt'))
+  $('status').textContent = t('Getrennt · Seite neu laden')
+  for (const task of pending.values()) task.reject(Error(t('Verbindung getrennt')))
   pending.clear()
   models=[]
   $('model').replaceChildren()

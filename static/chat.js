@@ -1,3 +1,4 @@
+import {t,stamp} from './locale.js'
 import {addPart,clearAnswers,updatePart} from './answers.js'
 import {$,el,copy,button} from './ui.js'
 
@@ -27,9 +28,9 @@ function markdown(raw) {
   return body
 }
 
-const types = {reasoning:'Denkschritte',commandExecution:'Terminal',fileChange:'Dateiänderungen',
-  plan:'Plan',agentMessage:'Codex',userMessage:'Du',diff:'Änderungen im Turn',webSearch:'Websuche',
-  mcpToolCall:'MCP',dynamicToolCall:'Werkzeug',error:'Fehler',turnPlan:'Arbeitsschritte'}
+const types = {reasoning:t('Denkschritte'),commandExecution:'Terminal',fileChange:t('Dateiänderungen'),
+  plan:'Plan',agentMessage:'Codex',userMessage:t('Du'),diff:t('Änderungen im Turn'),webSearch:t('Websuche'),
+  mcpToolCall:'MCP',dynamicToolCall:t('Werkzeug'),error:t('Fehler'),turnPlan:t('Arbeitsschritte')}
 const rows = new Map(), dirty = new Map()
 let frame
 function schedule(turn,item) {
@@ -53,7 +54,13 @@ export function history(turns, onEdit) {
   $('welcome').hidden = !!turns.length
   edit = onEdit
   for (const turn of turns) {
-    for (const item of turn.items) draw(turn.id,item)
+    for (const item of turn.items) {
+      const sent = item.startedAtMs ?? item.completedAtMs
+      const end = item.type==='agentMessage' && item.phase!=='commentary' && turn.completedAt
+      const fallback = end || turn.startedAt
+      draw(turn.id,item,{ms:sent ?? (fallback ? fallback*1000 : null),
+        kind:sent?'Gesendet':end?'Auftragsende':'Auftragsbeginn'})
+    }
     if (turn.error) failure(turn.id,turn.error)
   }
   $('scroll').scrollTop = $('scroll').scrollHeight
@@ -69,7 +76,7 @@ function describe(i) {
     default: return json(i)
   }
 }
-function draw(turn,i) {
+function draw(turn,i, timestamp) {
   $('welcome').hidden = true
   const key = turn+'/'+i.id, user = i.type === 'userMessage'
   let record = rows.get(key)
@@ -80,8 +87,12 @@ function draw(turn,i) {
   const {node} = record
   const raw = describe(i), bar = el('div',null,'line'), title = types[i.type] || i.type
   updatePart(record,i,raw,title)
-  bar.append(el('b',title))
-  if (user) bar.append(button('Bearbeiten',()=>edit(turn,i.content.filter(c=>c.type==='text').map(c=>c.text).join('\n'))))
+  bar.append(el('b',t(title)))
+  if (user || i.type==='agentMessage') {
+    record.when = timestamp ?? record.when ?? {ms:Date.now(),kind:'Empfangen'}
+    bar.append(stamp(record.when.ms,record.when.kind))
+  }
+  if (user) bar.append(button(t('Bearbeiten'),()=>edit(turn,i.content.filter(c=>c.type==='text').map(c=>c.text).join('\n'))))
   if (i.type === 'agentMessage') {
     node.replaceChildren(bar,markdown(raw))
     return
@@ -93,7 +104,7 @@ function draw(turn,i) {
   }
   const block = el('details')
   block.open = node.firstChild?.open ?? false
-  let label = title+' · '+(i.status || i.tool || raw.slice(0,80) || '…')
+  let label = t(title)+' · '+(i.status || i.tool || raw.slice(0,80) || '…')
   if (i.type === 'commandExecution') label = '$ '+i.command+'   ·   Exit '+(i.exitCode ?? '…')
   block.append(el('summary',label),bar)
   if (i.type === 'commandExecution') {
@@ -107,17 +118,18 @@ function draw(turn,i) {
 }
 function failure(turn,e) { draw(turn,{type:'error',id:'error',text:e.message || json(e)}) }
 
-function updateMessage(turn, item) {
+function updateMessage(turn, item, timestamp) {
   const key = turn+'/'+item.id
   const old = dirty.get(key)?.item || rows.get(key)?.item
   dirty.delete(key)
   const text = item.text || old?.text || ''
-  draw(turn,{...old,...item,text})
+  draw(turn,{...old,...item,text},timestamp)
 }
 
 export function stream(event,p) {
   const scroll = $('scroll'), follow = scroll.scrollHeight-scroll.scrollTop-scroll.clientHeight < 90
   const turn = p.turnId || p.turn?.id
+  const timestamp = p.startedAtMs ? {ms:p.startedAtMs,kind:'Gesendet'} : undefined
   if (event === 'error' || p.turn?.error) failure(turn,p.error || p.turn.error)
   if (event === 'turn/diff/updated') draw(turn,{type:'diff',id:'diff',diff:p.diff})
   if (event === 'turn/plan/updated') draw(turn,{...p,type:'turnPlan',id:'plan'})
@@ -127,7 +139,7 @@ export function stream(event,p) {
     }
   }
   if (p.item?.type === 'agentMessage') {
-    updateMessage(turn,p.item)
+    updateMessage(turn,p.item,timestamp)
   } else if (p.item) {
     const key = turn+'/'+p.item.id
     const old = dirty.get(key)?.item || rows.get(key)?.item
@@ -136,7 +148,7 @@ export function stream(event,p) {
     if (old?.summary?.length && !item.summary?.length) item.summary = old.summary
     if (old?.content?.length && !item.content?.length) item.content = old.content
     if (old?.aggregatedOutput && !item.aggregatedOutput) item.aggregatedOutput = old.aggregatedOutput
-    draw(turn,item)
+    draw(turn,item,timestamp)
   } else if (event.startsWith('item/') && p.itemId) {
     const type = event.split('/')[1]
     const item = dirty.get(turn+'/'+p.itemId)?.item || rows.get(turn+'/'+p.itemId)?.item || {type,id:p.itemId}

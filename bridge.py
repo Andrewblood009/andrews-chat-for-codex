@@ -132,5 +132,28 @@ class Bridge:
             if action != "new":
                 thread["turns"] = await self.pages("thread/turns/list", threadId=thread["id"],
                                                    itemsView="full", sortDirection="asc")
+        if thread["turns"]:
+            await self.message_times(thread)
         thread.update(model=info.get("model"), reasoningEffort=info.get("reasoningEffort"))
         return thread
+
+    async def message_times(self, thread):
+        messages = {(turn["id"], i["id"]): i for turn in thread["turns"]
+                    for i in turn["items"] if i["type"] in ("userMessage", "agentMessage")}
+        if not messages:
+            return
+        try:
+            params = {"threadId": thread["id"], "sortDirection": "asc", "limit": 100}
+            while messages:
+                page = await self.rpc.call("thread/items/list", params)
+                for entry in page["data"]:
+                    item = messages.pop((entry["turnId"], entry["item"]["id"]), None)
+                    if item is not None:
+                        item.update(startedAtMs=entry.get("startedAtMs"),
+                                    completedAtMs=entry.get("completedAtMs"))
+                if not page.get("nextCursor"):
+                    break
+                params["cursor"] = page["nextCursor"]
+        except (RuntimeError, TimeoutError):
+            # Older threads may only expose timestamps on the turn.
+            return

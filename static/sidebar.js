@@ -1,3 +1,4 @@
+import {t} from './locale.js'
 import {$,el,button} from './ui.js'
 
 export function sidebar(api, state, open, fresh) {
@@ -25,7 +26,7 @@ export function sidebar(api, state, open, fresh) {
     rows = result
     const paths = [...new Set(rows.map(r=>r.cwd))].sort()
     const filter = $('filter'), previous = filter.value
-    filter.replaceChildren(new Option('Alle Projekte',''),...paths.map(p=>new Option(p,p)))
+    filter.replaceChildren(new Option(t('Alle Projekte'),''),...paths.map(p=>new Option(p,p)))
     if (paths.includes(previous)) filter.value = previous
     $('folders').replaceChildren(...paths.map(p=>new Option(p,p)))
     render()
@@ -35,7 +36,7 @@ export function sidebar(api, state, open, fresh) {
     nav.replaceChildren()
     for (const r of rows) {
       if ($('filter').value && $('filter').value !== r.cwd) continue
-      const title = r.name || r.preview || 'Neuer Chat'
+      const title = r.name || r.preview || t('Neuer Chat')
       if (!(title+' '+r.preview+' '+r.cwd).toLowerCase().includes(query)) continue
       if (!groups.has(r.cwd)) {
         const group = el('details')
@@ -51,17 +52,17 @@ export function sidebar(api, state, open, fresh) {
       const chat = button(title,()=> $('archive').checked ? menu(r) : open('resume',{id:r.id}))
       chat.title = title+' · '+r.cwd
       const more = button('•••',()=>menu(r))
-      more.title = 'Chat bearbeiten'
+      more.title = t('Chat bearbeiten')
       row.append(chat,more)
       groups.get(r.cwd).append(row)
     }
-    if (!groups.size) nav.append(el('small','Keine Chats gefunden'))
+    if (!groups.size) nav.append(el('small',t('Keine Chats gefunden')))
   }
   function menu(r) {
     if (state.run || state.lock || state.voice) return
     const archived = $('archive').checked, id = r.id
     $('name').value = r.name || r.preview || ''
-    $('move').textContent = archived ? 'Wiederherstellen' : 'Archivieren'
+    $('move').textContent = archived ? t('Wiederherstellen') : t('Archivieren')
     $('fork').hidden = $('rename').hidden = $('name').disabled = archived
     $('dismiss').onclick = () => $('actions').close()
     $('fork').onclick = async () => {

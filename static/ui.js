@@ -1,3 +1,4 @@
+import {lang,locale,t} from './locale.js'
 export const $ = id => document.getElementById(id)
 export function el(tag, text, cls) {
   const node = document.createElement(tag)
@@ -6,7 +7,7 @@ export function el(tag, text, cls) {
   return node
 }
 export function notice(error) {
-  $('notice').textContent = error?.message || error || ''
+  $('notice').textContent = t(error?.message || error || '')
   $('notice').hidden = !error
 }
 $('notice').onclick = () => notice()
@@ -18,10 +19,10 @@ export function button(text, click) {
   return b
 }
 export function copy(raw, label='Kopieren') {
-  const b = button(label, async () => {
+  const b = button(t(label), async () => {
     await navigator.clipboard.writeText(typeof raw === 'function' ? raw() : raw)
-    b.textContent = 'Kopiert'
-    setTimeout(() => b.textContent = label, 1500)
+    b.textContent = t('Kopiert')
+    setTimeout(() => b.textContent = t(label), 1500)
   })
   return b
 }
@@ -31,27 +32,28 @@ export function quota(value = limits) {
   limits = value
   for (const id of ['primary','secondary']) {
     const w = value[id], box = $(id)
-    box.querySelector('b').textContent = w ? w.left + ' % frei' : '–'
+    box.querySelector('b').textContent = w ? w.left + (lang()==='en'?'% left':' % frei') : '–'
     box.querySelector('progress').value = w?.left ?? 0
     const reset = box.querySelector('small')
-    if (!w?.reset) { reset.removeAttribute('title'); reset.textContent = 'Kein Reset gemeldet'; continue }
+    if (!w?.reset) { reset.removeAttribute('title'); reset.textContent = t('Kein Reset gemeldet'); continue }
     const date = new Date(w.reset), seconds = Math.max(0, Math.ceil((date-Date.now())/1000))
     const days = Math.floor(seconds/86400)
     const time = [Math.floor(seconds/3600)%24, Math.floor(seconds/60)%60, seconds%60]
       .map(x => String(x).padStart(2,'0')).join(':')
-    if (reset.dataset.reset !== w.reset || !reset.querySelector('time')) {
-      const day = date.toLocaleDateString('de-DE',{day:'2-digit',month:'2-digit'})
-      const clock = date.toLocaleTimeString('de-DE',{hour12:false})
+    if (reset.dataset.reset !== w.reset+lang() || !reset.querySelector('time')) {
+      const day = date.toLocaleDateString(locale(),{day:'2-digit',month:'2-digit'})
+      const clock = date.toLocaleTimeString(locale(),{hour12:false})
       const stamp = el('time',day+' · '+clock)
       stamp.dateTime = w.reset
-      reset.dataset.reset = w.reset
-      reset.title = date.toLocaleString('de-DE')
-      reset.replaceChildren(el('span','Reset'),stamp,el('span','Noch'),el('span'))
+      reset.dataset.reset = w.reset+lang()
+      reset.title = date.toLocaleString(locale())
+      reset.replaceChildren(el('span','Reset'),stamp,el('span',t('Noch')),el('span'))
     }
-    reset.lastElementChild.textContent = (days ? days+' T. ' : '') + time
+    reset.lastElementChild.textContent = (days ? days+(lang()==='en'?' d ':' T. ') : '') + time
   }
 }
 setInterval(() => quota(), 1000)
+document.addEventListener('languagechange',()=>quota())
 
 const queue = []
 const dialog = $('approval')
@@ -79,7 +81,7 @@ function show(api) {
   const question = method==='item/tool/requestUserInput'
   const form = dialog.querySelector('div'), pre = dialog.querySelector('pre')
   const allow = $('allow'), deny = $('deny'), error = el('output')
-  dialog.querySelector('h3').textContent = question?'Codex fragt nach':'Codex benötigt deine Entscheidung'
+  dialog.querySelector('h3').textContent = question?t('Codex fragt nach'):t('Codex benötigt deine Entscheidung')
   pre.hidden = question
   pre.textContent = question?'':method+'\n'+JSON.stringify(params,null,2)
   form.replaceChildren()
@@ -89,7 +91,7 @@ function show(api) {
     const box = el('fieldset'), input = el('input')
     box.append(el('legend',q.header),el('p',q.question))
     input.type = q.isSecret?'password':'text'
-    input.placeholder = 'Eigene Antwort …'
+    input.placeholder = t('Eigene Antwort …')
     input.autocomplete = 'off'
     input.setAttribute('aria-label',q.question)
     const buttons = []
@@ -115,7 +117,7 @@ function show(api) {
   })
   const json = el('input')
   if (params.requestedSchema) {
-    json.placeholder = 'Antwort als JSON'
+    json.placeholder = t('Antwort als JSON')
     form.append(json)
   }
   form.append(error)
@@ -128,10 +130,10 @@ function show(api) {
   }
   req.update = ()=>{
     hint.textContent = !question?'':req.expired?
-      'Codex hat die Anfrage geschlossen. Du kannst deine Antwort als Entwurf übernehmen.':
-      params.isBlocking?'Codex wartet auf deine Antwort.':'Codex kann während deiner Antwort weiterarbeiten.'
-    allow.textContent = !question?'Erlauben':req.expired?'Als Entwurf übernehmen':'Antwort senden'
-    deny.textContent = !question?'Ablehnen':req.expired?'Schließen':'Aufgabe stoppen'
+      t('Codex hat die Anfrage geschlossen. Du kannst deine Antwort als Entwurf übernehmen.'):
+      params.isBlocking?t('Codex wartet auf deine Antwort.'):t('Codex kann während deiner Antwort weiterarbeiten.')
+    allow.textContent = !question?t('Erlauben'):req.expired?t('Als Entwurf übernehmen'):t('Antwort senden')
+    deny.textContent = !question?t('Ablehnen'):req.expired?t('Schließen'):t('Aufgabe stoppen')
     validate()
   }
   async function respond(ok) {

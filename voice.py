@@ -22,7 +22,7 @@ def model():
                         cpu_threads=4, local_files_only=True)
 
 
-def recognize(data):
+def recognize(data, language='de'):
     import numpy as np
 
     if not RATE <= len(data) <= MAX_BYTES or len(data) % 2:
@@ -32,7 +32,7 @@ def recognize(data):
         raise ValueError("Kein Mikrofonsignal. Bitte prüfe dein Eingabegerät.")
     with lock:
         segments, _ = model().transcribe(
-            samples, language="de", beam_size=5, vad_filter=True,
+            samples, language=language, beam_size=5, vad_filter=True,
             vad_parameters={"min_silence_duration_ms": 650, "speech_pad_ms": 350},
             condition_on_previous_text=False, temperature=0,
             hotwords="Codex, OpenAI, Python, Windows, PowerShell, GitHub, JavaScript")
@@ -51,7 +51,7 @@ async def dictate(request):
         return web.json_response({"error": "Bitte zuerst install-voice.bat ausführen."}, status=503)
     data = await request.read()
     try:
-        text = await asyncio.to_thread(recognize, data)
+        text = await asyncio.to_thread(recognize, data, 'en' if request.query.get('lang')=='en' else 'de')
     except ValueError as exc:
         return web.json_response({"error": str(exc)}, status=422)
     except Exception as exc:

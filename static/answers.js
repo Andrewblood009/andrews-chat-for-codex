@@ -1,3 +1,4 @@
+import {t} from './locale.js'
 import {$,el,copy} from './ui.js'
 
 const steps = $('steps')
@@ -21,7 +22,7 @@ function combined(parts) {
   for (const part of parts) {
     if (!part.raw?.trim()) continue
     if (part.item.type === 'agentMessage') output.push(part.raw)
-    else if (includeSteps) output.push('### '+part.title+'\n\n'+part.raw)
+    else if (includeSteps) output.push('### '+t(part.title)+'\n\n'+part.raw)
   }
   return output.join('\n\n')
 }

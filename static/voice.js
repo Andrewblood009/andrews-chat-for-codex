@@ -1,3 +1,4 @@
+import {lang,t} from './locale.js'
 import {$,notice} from './ui.js'
 
 export function dictation(state, controls) {
@@ -20,8 +21,8 @@ export function dictation(state, controls) {
     state.voice = false
     $('dictation').hidden = true
     mic.classList.remove('recording')
-    mic.title = 'Deutsch diktieren (Alt+M)'
-    mic.ariaLabel = 'Diktieren'
+    mic.title = t('Deutsch diktieren (Alt+M)')
+    mic.ariaLabel = t('Diktieren')
     controls()
     input.focus()
   }
@@ -29,9 +30,9 @@ export function dictation(state, controls) {
     if (s !== active) return
     finish(s)
     const messages = {
-      NotAllowedError:'Bitte erlaube den Mikrofonzugriff in den Browser- und Windows-Einstellungen.',
-      NotFoundError:'Kein Mikrofon gefunden.',
-      NotReadableError:'Das Mikrofon ist belegt oder nicht erreichbar.'
+      NotAllowedError:t('Bitte erlaube den Mikrofonzugriff in den Browser- und Windows-Einstellungen.'),
+      NotFoundError:t('Kein Mikrofon gefunden.'),
+      NotReadableError:t('Das Mikrofon ist belegt oder nicht erreichbar.')
     }
     notice(messages[error.name] || error.message)
   }
@@ -39,17 +40,17 @@ export function dictation(state, controls) {
     release(s)
     mic.classList.remove('recording')
     mic.disabled = true
-    mic.title = mic.ariaLabel = 'Diktat wird verarbeitet'
-    info.textContent = 'Whisper transkribiert lokal …'
+    mic.title = mic.ariaLabel = t('Diktat wird verarbeitet')
+    info.textContent = t('Whisper transkribiert lokal …')
     $('level').hidden = true
     try {
-      const response = await fetch('/dictate',{
+      const response = await fetch('/dictate?lang='+lang(),{
         method:'POST', body:new Blob(s.chunks,{type:'application/octet-stream'}),
         signal:s.controller.signal
       })
       if (response.status === 404) throw Error('Bitte Codex Chat schließen und über das Desktop-Symbol neu starten.')
       const result = await response.json()
-      if (!response.ok) throw Error(result.error || 'Diktat fehlgeschlagen.')
+      if (!response.ok) throw Error(result.error || t('Diktat fehlgeschlagen.'))
       if (active !== s) return
       const left = input.value.slice(0,s.start), right = input.value.slice(s.end)
       const before = /\S$/.test(left) ? ' ' : ''
@@ -68,7 +69,7 @@ export function dictation(state, controls) {
   async function toggle() {
     if (active) return stop(active)
     if (!navigator.mediaDevices?.getUserMedia || !window.AudioWorkletNode)
-      return notice('Bitte öffne Codex Chat in einem aktuellen Chrome oder Edge.')
+      return notice(t('Bitte öffne Codex Chat in einem aktuellen Chrome oder Edge.'))
     notice()
     const s = active = {controller:new AbortController(), chunks:[],
       start:input.selectionStart, end:input.selectionEnd}
@@ -77,7 +78,7 @@ export function dictation(state, controls) {
     $('level').hidden = false
     $('level').value = 0
     $('dictation').hidden = false
-    info.textContent = 'Mikrofon wird aktiviert …'
+    info.textContent = t('Mikrofon wird aktiviert …')
     try {
       s.ctx = new AudioContext({sampleRate:16000})
       await s.ctx.resume()
@@ -99,11 +100,11 @@ export function dictation(state, controls) {
       source.connect(s.node).connect(s.ctx.destination)
       s.stream.getAudioTracks()[0].onended = ()=>stop(s)
       mic.classList.add('recording')
-      mic.title = mic.ariaLabel = 'Diktat beenden (Alt+M)'
+      mic.title = mic.ariaLabel = t('Diktat beenden (Alt+M)')
       const started = Date.now()
       const update = ()=>{
         const t = Math.floor((Date.now()-started)/1000)
-        info.textContent = 'Aufnahme · '+Math.floor(t/60)+':'+String(t%60).padStart(2,'0')+' / 3:00'
+        info.textContent = (lang()==='en'?'Recording · ':'Aufnahme · ')+Math.floor(t/60)+':'+String(t%60).padStart(2,'0')+' / 3:00'
         if (t >= 180) stop(s)
       }
       update()
