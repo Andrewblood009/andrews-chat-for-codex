@@ -69,7 +69,7 @@ function describe(i) {
   switch (i.type) {
     case 'userMessage': return i.content.map(c => c.text ?? c.path ?? json(c)).join('\n')
     case 'agentMessage': case 'plan': case 'error': return i.text || ''
-    case 'reasoning': return [...(i.summary||[]),...(i.content||[])].join('\n\n')
+    case 'reasoning': return (i.summary||[]).filter(s=>s?.trim()).join('\n\n')
     case 'commandExecution': return [i.command,i.aggregatedOutput,'Exit-Code: '+(i.exitCode ?? '…')].join('\n')
     case 'fileChange': return (i.changes||[]).map(c=>c.path+'\n'+c.diff).join('\n')+'\n'+(i.output||'')
     case 'diff': return i.diff
@@ -87,6 +87,8 @@ function draw(turn,i, timestamp) {
   const {node} = record
   const raw = describe(i), bar = el('div',null,'line'), title = types[i.type] || i.type
   updatePart(record,i,raw,title)
+  node.hidden = i.type==='reasoning' && !raw.trim()
+  if (node.hidden) return
   bar.append(el('b',t(title)))
   if (user || i.type==='agentMessage') {
     record.when = timestamp ?? record.when ?? {ms:Date.now(),kind:'Empfangen'}
@@ -105,8 +107,15 @@ function draw(turn,i, timestamp) {
   const block = el('details')
   block.open = node.firstChild?.open ?? false
   let label = t(title)+' · '+(i.status || i.tool || raw.slice(0,80) || '…')
-  if (i.type === 'commandExecution') label = '$ '+i.command+'   ·   Exit '+(i.exitCode ?? '…')
-  block.append(el('summary',label),bar)
+  const preview = el('summary',label)
+  if (i.type === 'commandExecution') {
+    const command = (i.command || '').trimStart()
+    const first = command.split(/\r?\n/,1)[0]
+    const line = el('span','$ '+first+(first!==command?' …':''),'command-line')
+    preview.className = 'command-preview'
+    preview.replaceChildren(line,el('span','Exit '+(i.exitCode ?? '…'),'exit-code'))
+  }
+  block.append(preview,bar)
   if (i.type === 'commandExecution') {
     block.append(el('small',i.cwd),code(i.command,'powershell'),code(i.aggregatedOutput||'','plaintext'))
   } else if (i.type === 'fileChange') {
@@ -136,6 +145,10 @@ export function stream(event,p) {
   if (event === 'turn/completed') {
     for (const item of p.turn.items || []) {
       if (item.type === 'agentMessage') updateMessage(turn,item)
+      if (item.type === 'reasoning' && item.summary?.some(s=>s?.trim())) {
+        dirty.delete(turn+'/'+item.id)
+        draw(turn,item)
+      }
     }
   }
   if (p.item?.type === 'agentMessage') {
@@ -145,7 +158,7 @@ export function stream(event,p) {
     const old = dirty.get(key)?.item || rows.get(key)?.item
     dirty.delete(key)
     const item = {...old,...p.item}
-    if (old?.summary?.length && !item.summary?.length) item.summary = old.summary
+    if (old?.summary?.length && !item.summary?.some(s=>s?.trim())) item.summary = old.summary
     if (old?.content?.length && !item.content?.length) item.content = old.content
     if (old?.aggregatedOutput && !item.aggregatedOutput) item.aggregatedOutput = old.aggregatedOutput
     draw(turn,item,timestamp)
@@ -154,8 +167,8 @@ export function stream(event,p) {
     const item = dirty.get(turn+'/'+p.itemId)?.item || rows.get(turn+'/'+p.itemId)?.item || {type,id:p.itemId}
     if (p.changes) item.changes = p.changes
     else if (type==='reasoning') {
-      const field = event.includes('summary')?'summary':'content'
-      const list = item[field] ||= [], index = p.summaryIndex ?? p.contentIndex ?? 0
+      if (!event.includes('summary')) return
+      const list = item.summary ||= [], index = p.summaryIndex ?? 0
       list[index] = (list[index]||'')+(p.delta||'')
     } else if (p.delta != null) {
       const k = type==='commandExecution'?'aggregatedOutput':type==='fileChange'?'output':'text'

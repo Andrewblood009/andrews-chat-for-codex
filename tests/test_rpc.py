@@ -83,7 +83,7 @@ def test_correlation_errors_and_close():
     ("stop","turn/interrupt",{"turnId":"t"}),
     ("steer","turn/steer",{"expectedTurnId":"t","input":[{"type":"text","text":"Hallo"}]}),
     ("fork","thread/fork",{"lastTurnId":"old"}), ("resume","thread/resume",{}),
-    ("send","turn/start",{"input":[{"type":"text","text":"Hallo"}],"model":"m","effort":"high"})
+    ("send","turn/start",{"input":[{"type":"text","text":"Hallo"}],"model":"m","effort":"high","summary":"auto"})
 ])
 def test_actions(action, method, extra):
     async def check():

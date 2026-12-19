@@ -91,3 +91,30 @@ def check_answers(page):
     }""")
     assert page.locator('.user time').get_attribute('datetime') == '2023-11-14T22:13:21.000Z'
     assert page.locator('.model-text time').inner_text().startswith('≈')
+    switch.click()
+    page.evaluate(r"""async () => {
+      const chat = await import('/static/chat.js')
+      chat.history([],()=>{})
+      window.command = 'echo '+ 'a'.repeat(360) + '\nWrite-Output second'
+      emit('item/started',{item:{id:'cmd',type:'commandExecution',command:window.command}})
+      emit('item/started',{item:{id:'r',type:'reasoning',summary:[]}})
+    }""")
+    assert page.locator('article.step:visible').count()==1
+    preview = page.locator('.command-preview')
+    for width in (1280,390):
+        page.set_viewport_size(dict(width=width,height=800))
+        assert preview.evaluate('e=>e.clientHeight<25 && e.scrollWidth<=e.clientWidth')
+        assert 'second' not in preview.inner_text()
+    page.set_viewport_size(dict(width=1280,height=800))
+    preview.click()
+    page.evaluate(r"""() => {
+      emit('item/commandExecution/outputDelta',{itemId:'cmd',delta:'line1\\nline2'})
+      emit('item/reasoning/summaryTextDelta',{itemId:'r',summaryIndex:0,delta:'**Plan**'})
+      emit('item/completed',{item:{id:'r',type:'reasoning',summary:[]}})
+    }""")
+    page.locator('article details').last.locator('summary').click()
+    assert page.locator('article details strong').inner_text()=='Plan'
+    assert page.locator('article details[open]').count()==2
+    assert page.locator('article pre code').first.text_content()==page.evaluate('window.command')
+    assert page.locator('article pre code').last.text_content()=='line1\\nline2'
+    switch.click()

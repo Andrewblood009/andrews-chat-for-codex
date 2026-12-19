@@ -33,6 +33,10 @@ Unten links schaltet **Sprache / Language** die Oberfläche und die Diktatsprach
 
 Neben den Nachrichten steht die lokale Zeit. Wenn Codex keine einzelne Zeit gespeichert hat, markiert **≈** den Beginn oder das Ende des Auftrags. Bei Live-Text ohne gespeicherte Zeit wird die Empfangszeit angezeigt. Der Tooltip nennt die Quelle und Zeitzone.
 
+## Schritte anzeigen
+
+Der Chat fordert mit `summary: auto` die verfügbaren Zusammenfassungen von Codex an. Ob ein Modell eine Zusammenfassung liefert, kann je nach Aufgabe variieren. Ohne übermittelten Text erscheint kein leerer Denkblock. Die einzeilige Terminalvorschau zeigt den Anfang des Befehls und den Exit-Code. Aufklappen zeigt den gesamten gelieferten Befehl und die Ausgabe.
+
 ## Rückfragen
 
 Bei einer strukturierten Rückfrage eine Option auswählen oder selbst schreiben. Erst **Antwort senden** übermittelt die Eingaben. Esc sendet nichts. **Aufgabe stoppen** unterbricht den Turn. Bei nicht blockierenden Fragen kann Codex weiterarbeiten. Schließt die CLI eine Frage vorzeitig, können nicht geheime Antworten als Entwurf übernommen werden. Antworten auf normale Textfragen lassen sich auch während eines laufenden Turns über das Eingabefeld senden.

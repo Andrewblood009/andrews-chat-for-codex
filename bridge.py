@@ -114,7 +114,7 @@ class Bridge:
             args.update(expectedTurnId=p["turn"], input=[{"type": "text", "text": p["text"]}])
             return await call("turn/steer", args)
         if action == "send":
-            args.update(model=p["model"], effort=p.get("effort"),
+            args.update(model=p["model"], effort=p.get("effort"), summary="auto",
                         input=[{"type": "text", "text": p["text"]}])
             return (await call("turn/start", args))["turn"]["id"]
         if action == "new":
@@ -139,7 +139,7 @@ class Bridge:
 
     async def message_times(self, thread):
         messages = {(turn["id"], i["id"]): i for turn in thread["turns"]
-                    for i in turn["items"] if i["type"] in ("userMessage", "agentMessage")}
+                    for i in turn["items"] if i["type"] in ("userMessage", "agentMessage", "reasoning")}
         if not messages:
             return
         try:
@@ -149,6 +149,8 @@ class Bridge:
                 for entry in page["data"]:
                     item = messages.pop((entry["turnId"], entry["item"]["id"]), None)
                     if item is not None:
+                        if item["type"] == "reasoning" and entry["item"].get("summary"):
+                            item["summary"] = entry["item"]["summary"]
                         item.update(startedAtMs=entry.get("startedAtMs"),
                                     completedAtMs=entry.get("completedAtMs"))
                 if not page.get("nextCursor"):

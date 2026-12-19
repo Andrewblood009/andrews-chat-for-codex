@@ -136,7 +136,7 @@ function apply() {
   document.querySelectorAll('body *:not(#messages *,#threads *,option,#title,#notice,#approval *,script)').forEach(translate)
   document.querySelectorAll('#filter option:first-child,#threads .row button + button,#threads>small,article .line b,article .line button,.copy-answer').forEach(translate)
   if (document.getElementById('title').dataset.fresh) translate(document.getElementById('title'))
-  for (const summary of document.querySelectorAll('article summary')) {
+  for (const summary of document.querySelectorAll('article summary:not(.command-preview)')) {
     const [label,...rest] = summary.textContent.split(' · ')
     if (t(label)!==label) summary.textContent = [t(label),...rest].join(' · ')
   }
