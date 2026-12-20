@@ -1,3 +1,4 @@
+import {activity} from './answers.js'
 import {usageReport} from './settings.js'
 import {lang,t} from './locale.js'
 import {updates} from './refresh.js'
@@ -45,7 +46,7 @@ function controls() {
   $('send').title = state.run ? t('Während der Arbeit antworten (Enter)') : t('Senden (Enter)')
   $('stop').hidden = !state.run
   $('busy').hidden = !state.run && !state.lock
-  $('busy').textContent = state.run ? t('Codex arbeitet') : t('Wird geladen')
+  activity(state.run)
   $('cwd').readOnly = !!state.thread || busy
   $('branch').hidden = !branch
   input.readOnly = state.lock || !!state.voice
@@ -138,8 +139,7 @@ document.querySelectorAll('.suggest button').forEach((btn,i)=>btn.onclick=()=>{
 async function ready(cwd) {
   $('status').textContent=t('●  Codex verbunden')
   $('cwd').value = localStorage.cwd || cwd
-  side.reload()
-  refresh.read()
+  side.reload(); refresh.read()
   await loadModels(); input.focus()
 }
 let modelVersion = 0
@@ -190,7 +190,7 @@ ws.onmessage = ({data:raw})=>{
   }
 }
 ws.onclose = ()=>{
-  $('busy').hidden=true; $('status').textContent = t('Getrennt · Seite neu laden')
+  $('status').textContent = t('Getrennt · Seite neu laden')
   for (const task of pending.values()) task.reject(Error(t('Verbindung getrennt')))
   pending.clear()
   state.run=null; state.lock=false; models=[]; $('model').replaceChildren()

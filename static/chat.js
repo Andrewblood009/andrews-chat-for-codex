@@ -1,5 +1,5 @@
 import {t,stamp} from './locale.js'
-import {thinking,addPart,clearAnswers,updatePart,userBody} from './answers.js'
+import {progress,thinking,addPart,clearAnswers,updatePart,userBody} from './answers.js'
 import {$,el,copy,button} from './ui.js'
 
 const md = window.markdownit({html:false,breaks:true}).disable('image')
@@ -136,6 +136,7 @@ function updateMessage(turn, item, timestamp) {
 }
 
 export function stream(event,p) {
+  progress(event,p)
   const scroll = $('scroll'), follow = scroll.scrollHeight-scroll.scrollTop-scroll.clientHeight < 90
   const turn = p.turnId || p.turn?.id
   const timestamp = p.startedAtMs ? {ms:p.startedAtMs,kind:'Gesendet'} : undefined
@@ -175,7 +176,7 @@ export function stream(event,p) {
     if (p.changes) item.changes = p.changes
     else if (type==='reasoning') {
       item.thinking ??= true
-      if (!event.includes('summary')) return
+      if (!event.includes('summary')) { schedule(turn,item); return }
       const list = item.summary ||= [], index = p.summaryIndex ?? 0
       list[index] = (list[index]||'')+(p.delta||'')
     } else if (p.delta != null) {

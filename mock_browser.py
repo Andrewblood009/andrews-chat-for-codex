@@ -102,6 +102,18 @@ def check_actions(browser, url):
     answers = [p for a,p in calls if a=='answer']
     assert answers[0]['answers']=={'q1':{'answers':['Liste']},'q2':{'answers':['Mein Titel']}}
     assert page.locator('#busy').is_visible()
+    page.click('#steps')
+    assert page.locator('#busy.framed').is_visible()
+    page.evaluate("""async () => {
+      const {stream} = await import('/static/chat.js')
+      window.think = e=>stream(e,{turnId:'new',item:{type:'reasoning',id:'r',summary:[]}})
+      think('item/started')
+    }""")
+    assert page.locator('#busy.reasoning-now').inner_text()=='Codex denkt'
+    assert page.locator('.thought-note').evaluate("e=>getComputedStyle(e).borderTopWidth")=='1px'
+    page.evaluate("think('item/completed')")
+    assert page.locator('#busy.reasoning-now').count()==0
+    page.click('#steps')
     assert '25 %' in page.locator('#context').inner_text()
     assert page.locator('#busy').evaluate("e=>getComputedStyle(e,'::after').animationName")=='thinking-dots'
     page.locator('#prompt').fill('Meine Antwort')

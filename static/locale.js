@@ -86,6 +86,8 @@ Kopieren|Copy
 Kopiert|Copied
 Gesamte Antwort kopieren|Copy full answer
 Denkschritte|Reasoning
+Antwort wird vorbereitet|Preparing a response
+Codex schreibt|Codex is writing
 Codex denkt|Codex is thinking
 Denkschritt ohne Zusammenfassung|Reasoning step without a summary
 Dateiänderungen|File changes

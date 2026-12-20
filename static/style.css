@@ -117,7 +117,18 @@ article.user.long{cursor:pointer}
 .user .fold::after{content:" ⌄"}
 .user.expanded .fold::after{content:" ⌃"}
 .row.pinned button:first-child::before{content:"★ ";color:var(--mint)}
-.thought-note{margin:10px 0;padding:0 12px;font-size:13px;color:var(--dim)}
+.thought-note{font-size:13px;color:var(--dim)}
+article.reasoning-card{margin:14px 0}
+article.thought-note,article.reasoning-card details,#busy.framed{
+ border:1px solid #39394c;border-radius:12px;padding:11px 15px;background:#191a24}
+article.thought-note::before,#busy.framed::before{content:'✦';color:var(--accent);margin-right:9px}
+article.thought-note.thinking,article.reasoning-card.thinking details,#busy.framed.reasoning-now{
+ border-color:#468f85;background:linear-gradient(105deg,#19312f,#191c26 80%)}
+#busy.framed{flex:1;margin:0 0 8px;font-size:14px;font-weight:500}
+#busy.framed::after,.thinking .thought-label::after{font-weight:bold;letter-spacing:normal}
+#busy.framed::before{display:inline-block;color:var(--mint);animation:glow 1.35s ease-in-out infinite alternate}
+@keyframes glow{from{opacity:.5}to{opacity:1;transform:scale(1.2)}}
+@media(prefers-reduced-motion:reduce){#busy.framed::before{animation:none}}
 .thinking .thought-label{color:var(--mint)}
 .thinking .thought-label::after,.thinking summary::before{
  content:"...";display:inline-block;overflow:hidden;vertical-align:bottom;white-space:nowrap;
