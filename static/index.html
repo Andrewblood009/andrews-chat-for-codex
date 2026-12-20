@@ -16,7 +16,6 @@
  <div class="line"><strong>Verlauf</strong><button id="reload" title="Verlauf aktualisieren" aria-label="Verlauf aktualisieren" aria-busy="false"><span aria-hidden="true">↻</span></button></div>
  <nav id="threads"></nav>
  <label class="archive"><input id="archive" type="checkbox"> Archivierte anzeigen</label>
- <label class="language">Sprache <select id="language" aria-label="Sprache"><option value="de">Deutsch</option><option value="en">English</option></select></label>
  <div id="status">Verbinde mit Codex …</div>
 </aside>
 <main>
@@ -79,8 +78,7 @@
   <button data-panel="appInfo">Info &amp; Updates</button>
  </div>
  <section id="displayPrefs">
-  <label>Sprache<select id="prefLanguage"><option value="de">Deutsch</option><option value="en">English</option></select></label>
-  <label>Schritte anzeigen<input type="checkbox" id="prefSteps"></label>
+  <label>Sprache<select id="language" aria-label="Sprache"><option value="de">Deutsch</option><option value="en">English</option></select></label>
   <label>Zeitstempel anzeigen<input type="checkbox" id="timestamps" checked></label>
   <label>Lange Nachrichten einklappen<input type="checkbox" id="collapse" checked></label>
   <label>Kontextauslastung anzeigen<input type="checkbox" id="usage"></label>
@@ -95,7 +93,7 @@
   <output id="templateStatus"></output>
  </section>
  <section id="appInfo" hidden>
-  <h3>Codex Chat · v1.5.0</h3>
+  <h3>Codex Chat · v1.5.1</h3>
   <p>Updates werden nur auf deinen Wunsch auf GitHub geöffnet.</p>
   <a href="https://github.com/Andrewblood009/codex-chat-ui/releases/latest" target="_blank" rel="noopener noreferrer">Aktuelles Release ansehen ↗</a>
  </section>

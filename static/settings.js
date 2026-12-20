@@ -12,19 +12,11 @@ function panel(id) {
 }
 tabs.forEach(b=>b.onclick=()=>panel(b.dataset.panel))
 $('settingsOpen').onclick = ()=>{
-  $('prefLanguage').value = $('language').value
-  $('prefSteps').checked = $('steps').getAttribute('aria-checked')==='true'
   $('insertTemplate').disabled = $('prompt').readOnly
   panel('displayPrefs')
   dialog.showModal()
 }
 $('settingsClose').onclick = ()=>dialog.close()
-$('prefLanguage').onchange = ()=>{
-  $('language').value = $('prefLanguage').value
-  $('language').dispatchEvent(new Event('change'))
-}
-$('prefSteps').onchange = ()=>$('steps').click()
-
 let last
 export function usageReport(data) {
   last=data

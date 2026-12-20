@@ -29,7 +29,7 @@ Vorausgesetzt sind Python 3.11 oder neuer und eine eingerichtete, angemeldete Co
 
 ## Sprache und Zeitangaben
 
-Unten links schaltet **Sprache / Language** die Oberfläche und die Diktatsprache zwischen Deutsch und Englisch um. Die Auswahl bleibt in diesem Browser gespeichert. Nachrichten und Projektinhalte werden nicht übersetzt.
+Unter **Einstellungen > Anzeige** schaltet **Sprache / Language** die Oberfläche und die Diktatsprache zwischen Deutsch und Englisch um. Die Auswahl bleibt in diesem Browser gespeichert. Nachrichten und Projektinhalte werden nicht übersetzt.
 
 Neben den Nachrichten steht die lokale Zeit. Wenn Codex keine einzelne Zeit gespeichert hat, markiert **≈** den Beginn oder das Ende des Auftrags. Bei Live-Text ohne gespeicherte Zeit wird die Empfangszeit angezeigt. Der Tooltip nennt die Quelle und Zeitzone.
 

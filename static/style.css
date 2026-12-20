@@ -129,8 +129,6 @@ article.user.long{cursor:pointer}
 }
 article.user{background:#222332;margin-left:9%;border-radius:16px;padding:8px 18px 14px}
 article .line{justify-content:flex-start;flex-wrap:wrap}
-.language{display:flex;align-items:center;justify-content:space-between;color:var(--dim);font-size:13px;padding:0 6px}
-.language select{min-width:120px}
 .message-time{font-size:12px;color:var(--dim);font-variant-numeric:tabular-nums;white-space:nowrap}
 article .line b{margin-right:auto;color:var(--accent);font-size:13px}
 article .line button{padding:4px 8px}

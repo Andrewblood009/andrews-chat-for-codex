@@ -136,7 +136,10 @@ try:
         page.locator('#collapse').uncheck()
         assert preview.bounding_box()['height']>400
         page.locator('#collapse').check()
-        page.select_option('#prefLanguage','en')
+        assert page.locator('select:has(option[value=en])').count()==1
+        assert page.locator('#settings #language').count()==1
+        assert page.locator('#settings #prefSteps, #settings #steps').count()==0
+        page.select_option('#language','en')
         page.get_by_text('Templates',exact=True).click()
         page.locator('#templateTitle').fill('Review')
         page.locator('#templateText').fill('Review this project.')
@@ -144,7 +147,9 @@ try:
         page.locator('#insertTemplate').click()
         assert 'Review this project.' in page.locator('#prompt').input_value()
         assert frames==[]
+        page.click('#settingsOpen')
         page.select_option('#language','de')
+        page.click('#settingsClose')
         page.locator('#prompt').fill('Test')
         page.locator('#mic').click()
         page.locator('#mic.recording').wait_for(timeout=5000)

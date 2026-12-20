@@ -73,13 +73,17 @@ def check_answers(page):
     assert page.locator('.model-text:visible').count() == 3
     assert page.get_by_text('Text kopieren',exact=True).count() == 0
     assert page.locator('.message-time').count()==3
+    page.click('#settingsOpen')
     page.select_option('#language','en')
+    page.click('#settingsClose')
     assert page.locator('#steps').inner_text()=='Show steps'
     assert page.locator('.copy-answer').inner_text()=='Copy full answer'
     assert page.locator('#primary b').inner_text().endswith('% left')
     assert page.locator('#prompt').get_attribute('placeholder')=='Message Codex …'
     assert page.evaluate('localStorage.language')=='en'
+    page.click('#settingsOpen')
     page.select_option('#language','de')
+    page.click('#settingsClose')
     assert full.count() == 1
     full.click()
     assert page.evaluate('window.copied') == 'Pruefe die Dateien.\n\nTeste jetzt.\n\nFertig.'
@@ -135,9 +139,13 @@ def check_answers(page):
     }""")
     assert page.locator('.thought-note').inner_text()=='Denkschritt ohne Zusammenfassung'
     assert page.locator('.thought-note details,.thinking').count()==0
+    page.click('#settingsOpen')
     page.select_option('#language','en')
+    page.click('#settingsClose')
     assert page.locator('.thought-note').inner_text()=='Reasoning step without a summary'
+    page.click('#settingsOpen')
     page.select_option('#language','de')
+    page.click('#settingsClose')
     assert page.locator('article pre code').first.text_content()==page.evaluate('window.command')
     assert page.locator('article pre code').last.text_content()=='line1\\nline2'
     switch.click()
