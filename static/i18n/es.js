@@ -87,7 +87,6 @@ export default {
   "Kopiert": "Copiado",
   "Gesamte Antwort kopieren": "Copiar respuesta completa",
   "Denkschritte": "Razonamiento",
-  "Antwort wird vorbereitet": "Preparando respuesta",
   "Codex schreibt": "Codex escribe",
   "Codex denkt": "Codex piensa",
   "Denkschritt ohne Zusammenfassung": "Paso sin resumen",

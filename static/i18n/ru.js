@@ -87,7 +87,6 @@ export default {
   "Kopiert": "Скопировано",
   "Gesamte Antwort kopieren": "Копировать весь ответ",
   "Denkschritte": "Рассуждения",
-  "Antwort wird vorbereitet": "Подготовка ответа",
   "Codex schreibt": "Codex пишет",
   "Codex denkt": "Codex думает",
   "Denkschritt ohne Zusammenfassung": "Шаг без описания",

@@ -29,6 +29,7 @@
    <output id="refreshStatus" role="status" hidden></output>
   </div>
  </header>
+ <div id="busy" role="status" hidden></div>
  <section id="scroll">
   <div id="welcome">
    <img src="/static/codex.ico" alt="">
@@ -43,7 +44,7 @@
  <footer>
   <div id="notice" role="alert" hidden></div>
   <div id="branch" hidden>Neuer Zweig vor dieser Nachricht · Nur Text wird übernommen. Dateien bleiben unverändert. <button id="cancel">Abbrechen</button></div>
-  <div class="activity"><div id="busy" role="status" hidden></div><small id="context" hidden></small></div>
+  <div class="activity"><small id="context" hidden></small></div>
   <div class="composer">
    <label class="folder">Projekt <input id="cwd" list="folders" autocomplete="off" spellcheck="false" aria-label="Projektordner"></label>
    <datalist id="folders"></datalist>

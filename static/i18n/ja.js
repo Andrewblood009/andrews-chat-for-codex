@@ -87,7 +87,6 @@ export default {
   "Kopiert": "コピー済み",
   "Gesamte Antwort kopieren": "回答全体をコピー",
   "Denkschritte": "推論",
-  "Antwort wird vorbereitet": "回答を準備中",
   "Codex schreibt": "Codex が執筆中",
   "Codex denkt": "Codex が思考中",
   "Denkschritt ohne Zusammenfassung": "要約のない推論",

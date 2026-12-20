@@ -4,24 +4,22 @@ import {$,el,copy} from './ui.js'
 const steps = $('steps')
 let activeTurn, phase
 function paintStatus() {
-  const box = $('busy'), detailed = steps.getAttribute('aria-checked')==='true'
-  const text = !activeTurn?'Wird geladen':detailed?phase:'Codex arbeitet'
-  box.classList.toggle('framed',!!activeTurn && detailed)
-  box.classList.toggle('reasoning-now',!!activeTurn && detailed && phase==='Codex denkt')
-  if (box.textContent!==t(text)) box.textContent=t(text)
+  const box = $('busy')
+  const text = t(activeTurn ? phase : 'Wird geladen')
+  if (box.textContent!==text) box.textContent=text
 }
 export function activity(turn) {
-  if (!turn || turn!==activeTurn) phase='Antwort wird vorbereitet'
+  if (!turn || turn!==activeTurn) phase='Codex denkt'
   activeTurn=turn
   paintStatus()
 }
 export function progress(event,p) {
   if (!activeTurn || (p.turnId ?? p.turn?.id)!==activeTurn) return
-  if (event==='item/completed') phase='Antwort wird vorbereitet'
+  if (event==='item/completed') phase='Codex denkt'
   else if (event==='item/started' || event.startsWith('item/reasoning/') || event==='item/agentMessage/delta') {
     const type=p.item?.type || event.split('/')[1]
-    phase=type==='reasoning'?'Codex denkt':type==='agentMessage'?'Codex schreibt':
-      type==='userMessage'?'Antwort wird vorbereitet':'Codex arbeitet'
+    phase=(type==='reasoning' || type==='userMessage')?'Codex denkt':type==='agentMessage'?'Codex schreibt':
+      'Codex arbeitet'
   } else return
   paintStatus()
 }
@@ -30,7 +28,6 @@ function showSteps(enabled) {
   const follow = view.scrollHeight - view.scrollTop - view.clientHeight < 90
   steps.setAttribute('aria-checked', String(enabled))
   $('messages').classList.toggle('answers-only', !enabled)
-  paintStatus()
   if (follow) view.scrollTop = view.scrollHeight
 }
 showSteps(localStorage.getItem('showSteps') === 'true')

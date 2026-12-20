@@ -87,7 +87,6 @@ export default {
   "Kopiert": "कॉपी हुआ",
   "Gesamte Antwort kopieren": "पूरा उत्तर कॉपी करें",
   "Denkschritte": "तर्क",
-  "Antwort wird vorbereitet": "उत्तर तैयार हो रहा है",
   "Codex schreibt": "Codex लिख रहा है",
   "Codex denkt": "Codex सोच रहा है",
   "Denkschritt ohne Zusammenfassung": "बिना सारांश का चरण",

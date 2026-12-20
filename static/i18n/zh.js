@@ -87,7 +87,6 @@ export default {
   "Kopiert": "已复制",
   "Gesamte Antwort kopieren": "复制完整回复",
   "Denkschritte": "推理步骤",
-  "Antwort wird vorbereitet": "正在准备回复",
   "Codex schreibt": "Codex 正在写作",
   "Codex denkt": "Codex 正在思考",
   "Denkschritt ohne Zusammenfassung": "推理步骤无摘要",

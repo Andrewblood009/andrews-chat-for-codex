@@ -87,7 +87,6 @@ export default {
   "Kopiert": "Copié",
   "Gesamte Antwort kopieren": "Copier toute la réponse",
   "Denkschritte": "Raisonnement",
-  "Antwort wird vorbereitet": "Préparation de la réponse",
   "Codex schreibt": "Codex écrit",
   "Codex denkt": "Codex réfléchit",
   "Denkschritt ohne Zusammenfassung": "Étape sans résumé",

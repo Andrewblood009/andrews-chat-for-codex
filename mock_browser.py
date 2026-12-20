@@ -101,19 +101,28 @@ def check_actions(browser, url):
     page.get_by_text('Ablehnen',exact=True).click()
     answers = [p for a,p in calls if a=='answer']
     assert answers[0]['answers']=={'q1':{'answers':['Liste']},'q2':{'answers':['Mein Titel']}}
-    assert page.locator('#busy').is_visible()
-    page.click('#steps')
-    assert page.locator('#busy.framed').is_visible()
+    busy = page.locator('#busy')
+    assert busy.is_visible() and busy.inner_text() == 'Codex denkt'
+    assert busy.bounding_box()['y'] + busy.bounding_box()['height'] <= page.locator('#scroll').bounding_box()['y']
     page.evaluate("""async () => {
       const {stream} = await import('/static/chat.js')
       window.think = e=>stream(e,{turnId:'new',item:{type:'reasoning',id:'r',summary:[]}})
+      window.phase = (type)=>stream('item/started',{turnId:'new',item:{type,id:type,text:'Test'}})
       think('item/started')
     }""")
-    assert page.locator('#busy.reasoning-now').inner_text()=='Codex denkt'
-    assert page.locator('.thought-note').evaluate("e=>getComputedStyle(e).borderTopWidth")=='1px'
-    page.evaluate("think('item/completed')")
-    assert page.locator('#busy.reasoning-now').count()==0
-    page.click('#steps')
+    for enabled in (False, True):
+        assert page.locator('.thought-note').is_visible() == enabled
+        assert busy.evaluate("e=>getComputedStyle(e).borderTopWidth") == '0px'
+        assert busy.inner_text() == 'Codex denkt'
+        page.evaluate("think('item/completed')")
+        assert busy.inner_text() == 'Codex denkt'
+        page.evaluate("phase('commandExecution')")
+        assert busy.inner_text() == 'Codex arbeitet'
+        page.evaluate("phase('agentMessage')")
+        assert busy.inner_text() == 'Codex schreibt'
+        page.click('#steps')
+        assert busy.inner_text() == 'Codex schreibt'
+        page.evaluate("think('item/started')")
     assert '25 %' in page.locator('#context').inner_text()
     assert page.locator('#busy').evaluate("e=>getComputedStyle(e,'::after').animationName")=='thinking-dots'
     page.locator('#prompt').fill('Meine Antwort')

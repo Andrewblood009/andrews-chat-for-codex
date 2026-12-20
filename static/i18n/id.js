@@ -87,7 +87,6 @@ export default {
   "Kopiert": "Disalin",
   "Gesamte Antwort kopieren": "Salin seluruh jawaban",
   "Denkschritte": "Penalaran",
-  "Antwort wird vorbereitet": "Menyiapkan jawaban",
   "Codex schreibt": "Codex menulis",
   "Codex denkt": "Codex berpikir",
   "Denkschritt ohne Zusammenfassung": "Langkah tanpa ringkasan",
