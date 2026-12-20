@@ -45,7 +45,11 @@ Der Chat fordert mit `summary: auto` die verfügbaren Zusammenfassungen von Code
 
 ## Rückfragen
 
-Bei einer strukturierten Rückfrage eine Option auswählen oder selbst schreiben. Erst **Antwort senden** übermittelt die Eingaben. Esc sendet nichts. **Aufgabe stoppen** unterbricht den Turn. Bei nicht blockierenden Auswahlfragen im aktiven Chat unterbricht die Oberfläche den Auftrag. Erst **Antwort senden** startet mit Frage und Antwort einen neuen Turn im selben Chat. Geheime Eingaben bleiben im ursprünglichen Dialog und werden nie als Chattext gesendet. Schließt die CLI eine Frage vorzeitig, können nicht geheime Antworten als Entwurf übernommen werden. Antworten auf normale Textfragen lassen sich auch während eines laufenden Turns über das Eingabefeld senden.
+Strukturierte Rückfragen erscheinen direkt im Chat. Keine Option ist vorausgewählt. Klicke pro Frage auf eine Option oder schreibe eine eigene Antwort. Ein zweiter Klick hebt die Auswahl auf. Freitext ersetzt die Auswahl. Erst wenn alle Fragen beantwortet sind, kannst du **Antwort senden** anklicken. Esc und Enter im Texteingabefeld senden keine Antwort.
+
+Bei blockierenden Fragen läuft die Aufgabe nach dem Absenden direkt weiter. Bei nicht blockierenden Auswahlfragen und Fragen an asynchronen Codex-Nachrichten unterbricht der Chat den laufenden Auftrag. **Antwort senden** startet dann mit Frage und Antwort einen neuen Auftrag im selben Chat. **Schließen** lässt ihn gestoppt. Nachrichten aus der Warteschlange landen bei der Unterbrechung im Entwurf.
+
+Geheime Eingaben gehen ausschließlich an die ursprüngliche Anfrage. Sie erscheinen weder im Chatverlauf noch im Entwurf. Bei nicht blockierenden geheimen Anfragen kann Codex weiterarbeiten. Schließt die CLI eine blockierende Frage vorzeitig, kannst du nicht geheime Antworten als Entwurf übernehmen. Normale Textfragen beantwortest du wie gewohnt über das Nachrichtenfeld.
 
 Die App aktiviert die experimentelle CLI-Funktion `default_mode_request_user_input` nur für ihren eigenen Prozess. Die lokalen Codex-Einstellungen bleiben unverändert.
 

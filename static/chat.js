@@ -33,6 +33,9 @@ const types = {reasoning:t('Denkschritte'),commandExecution:'Terminal',fileChang
   plan:'Plan',agentMessage:'Agent (Codex)',userMessage:t('Du'),diff:t('Änderungen im Turn'),webSearch:t('Websuche'),
   mcpToolCall:'MCP',dynamicToolCall:t('Werkzeug'),error:t('Fehler'),turnPlan:t('Arbeitsschritte')}
 const rows = new Map(), dirty = new Map()
+export function messageNode(turn,id) {
+  return rows.get(turn+'/'+id)?.node
+}
 let frame
 function schedule(turn,item) {
   const key = turn+'/'+item.id
@@ -69,13 +72,17 @@ export function history(turns, onEdit) {
 function describe(i) {
   switch (i.type) {
     case 'userMessage': return i.content.map(c => c.type==='image'?'▧':c.text ?? c.path ?? json(c)).join('\n')
-    case 'agentMessage': case 'plan': case 'error': return i.text || ''
+    case 'agentMessage': return i.text || questionText(i)
+    case 'plan': case 'error': return i.text || ''
     case 'reasoning': return (i.summary||[]).filter(s=>s?.trim()).join('\n\n')
     case 'commandExecution': return [i.command,i.aggregatedOutput,'Exit-Code: '+(i.exitCode ?? '…')].join('\n')
     case 'fileChange': return (i.changes||[]).map(c=>c.path+'\n'+c.diff).join('\n')+'\n'+(i.output||'')
     case 'diff': return i.diff
     default: return json(i)
   }
+}
+function questionText(item) {
+  return (item.questions || []).map(q=>[q.title,...(q.options || []).map(o=>'- '+o)].join('\n')).join('\n\n')
 }
 function draw(turn,i, timestamp) {
   $('welcome').hidden = true
@@ -96,7 +103,13 @@ function draw(turn,i, timestamp) {
   }
   if (user) bar.append(button(t('Bearbeiten'),()=>edit(turn,i.content.filter(c=>c.type==='text').map(c=>c.text).join('\n'))))
   if (i.type === 'agentMessage') {
-    node.replaceChildren(bar,markdown(raw))
+    // Keep an active form (and its focus) across started/completed updates.
+    const body = markdown(raw)
+    if (i.questions?.length && raw.trim()===questionText(i)) body.classList.add('question-text')
+    if (node.firstChild) {
+      node.firstChild.replaceWith(bar)
+      node.querySelector('.markdown').replaceWith(body)
+    } else node.append(bar,body)
     return
   }
   bar.append(copy(raw))

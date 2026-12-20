@@ -93,7 +93,7 @@ export function composer(state,controls,send,api) {
       return
     }
     if(queue.length) setTimeout(function drain(){
-      if(queue.length && !state.run && (state.lock || state.voice))return setTimeout(drain,150)
+      if(queue.length && !state.run && (state.question || state.lock || state.voice))return setTimeout(drain,150)
       if(queue.length && !state.run && !state.lock && !state.voice){
         const next=queue.shift()
         render()

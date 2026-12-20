@@ -47,6 +47,9 @@ def check_actions(browser, url):
                                                  threadId='copy',turnId='new')))
                 event('request',dict(id=11,method='item/commandExecution/requestApproval',
                                      params=dict(command='echo ok')))
+                event('request',dict(id=12,method='item/tool/requestUserInput',
+                                     params=dict(questions=[dict(id='code',question='PIN?',isSecret=True)],
+                                                 isBlocking=True, threadId='copy',turnId='new')))
             elif action == 'stop':
                 event('turn/completed',dict(threadId='copy',turn=dict(id='new',status='interrupted')))
             ws.send(json.dumps(dict(id=msg['id'],result=result)))
@@ -87,20 +90,31 @@ def check_actions(browser, url):
     assert page.locator('#prompt').input_value() == 'two'
     page.locator('#prompt').fill('changed')
     page.locator('#send').click()
-    page.locator('#approval fieldset').first.wait_for()
+    card = page.locator('#messages .question-card')
+    card.locator('fieldset').first.wait_for()
     page.keyboard.press('Escape')
     page.wait_for_timeout(500)
-    assert page.locator('#approval').is_visible()
-    assert page.locator('#allow').is_disabled()
+    assert card.is_visible() and page.locator('#approval').is_hidden()
+    assert card.locator('.reply').is_disabled()
+    assert card.locator('[aria-pressed=true]').count()==0
     assert not any(a=='answer' for a,_ in calls)
-    page.locator('#approval .choice').click()
-    assert page.locator('#allow').is_disabled()
-    page.locator('#approval fieldset input').last.fill('Mein Titel')
+    card.locator('.choice').click()
+    assert card.locator('.reply').is_disabled()
+    card.locator('fieldset input').last.fill('Mein Titel')
+    page.keyboard.press('Enter')
     assert not any(a=='answer' for a,_ in calls)
-    page.locator('#allow').click()
+    card.locator('.reply').click()
     page.get_by_text('Ablehnen',exact=True).click()
+    assert 'Mein Titel' in page.inner_text('.question-summary')
+    card.locator('input[type=password]').fill('secret-test')
+    card.locator('.reply').click()
+    card.wait_for(state='detached')
+    assert 'secret-test' not in page.inner_text('#messages')
+    assert page.input_value('#prompt')==''
     answers = [p for a,p in calls if a=='answer']
     assert answers[0]['answers']=={'q1':{'answers':['Liste']},'q2':{'answers':['Mein Titel']}}
+    assert answers[1]['allow'] is False
+    assert answers[2]==dict(key=12,allow=True,answers={'code':{'answers':['secret-test']}})
     busy = page.locator('#busy')
     assert busy.is_visible() and busy.inner_text() == 'Codex denkt'
     assert busy.evaluate("""el => {
@@ -155,6 +169,5 @@ def check_actions(browser, url):
     actions = dict(calls)
     assert actions['fork'] == {'id':'orig','last':'one'}
     assert actions['send']['text']=='changed' and actions['send']['id']=='copy'
-    assert actions['answer']['allow'] is False
     assert actions['stop']==dict(id='copy',turn='new')
     page.close()

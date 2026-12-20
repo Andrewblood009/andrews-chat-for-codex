@@ -6,7 +6,7 @@ import {usageReport} from './settings.js'
 import {t,modelLabels} from './locale.js'
 import {updates} from './refresh.js'
 import {$,notice} from './ui.js'
-import {approval,resolved,questionDone} from './questions.js'
+import {questions} from './questions.js'
 import {history,stream} from './chat.js'
 import {dictation} from './voice.js'
 import {sidebar} from './sidebar.js'
@@ -25,6 +25,7 @@ const api=client(ws,pending)
 dictation(state,controls)
 const side = sidebar(api,state,open,fresh)
 const compose=composer(state,controls,send,api)
+const ask=questions(api,state,controls,startTurn)
 const work=workspace(api,state,side,compose)
 const refresh = updates(api,side,loadModels)
 function efforts(preferred) {
@@ -36,15 +37,15 @@ function efforts(preferred) {
 }
 $('model').onchange = () => efforts()
 function controls() {
-  const busy = !!state.run || state.lock || state.voice
+  const busy = !!state.run || state.lock || state.voice || state.question
   $('mic').disabled = state.lock
   $('cancel').disabled = !!state.voice
-  $('send').disabled = state.lock || state.voice || !$('model').value || compose.reading() || (!input.value.trim() && !compose.images.length)
+  $('send').disabled = state.question || state.lock || state.voice || !$('model').value || compose.reading() || (!input.value.trim() && !compose.images.length)
   $('new').disabled = busy
   $('send').hidden = !!state.run && !input.value.trim() && !compose.images.length
   $('send').title = state.run && $('queue').checked ? t('Nach Abschluss senden') : state.run ? t('Während der Arbeit antworten (Enter)') : t('Senden (Enter)')
-  $('stop').hidden = !state.run
-  $('busy').hidden = !state.run && !state.lock
+  $('stop').hidden = !state.run || state.question
+  $('busy').hidden = state.question || (!state.run && !state.lock)
   activity(state.run)
   $('cwd').readOnly = !!state.thread || busy
   $('branch').hidden = !branch
@@ -53,7 +54,7 @@ function controls() {
   input.style.height = input.scrollHeight+'px'
 }
 function edit(turn,text) {
-  if (state.run || state.lock || state.voice || compose.blocked()) return
+  if (state.question || state.run || state.lock || state.voice || compose.blocked()) return
   const turns = state.thread.turns
   const index = turns.findIndex(t=>t.id===turn)
   if (index < 0) return notice(t('Bitte den Chat neu öffnen.'))
@@ -65,6 +66,7 @@ function edit(turn,text) {
 }
 $('cancel').onclick = ()=>{ branch=null; state.editing=false; compose.load(); controls() }
 function display(thread, keep=false) {
+  ask.reset()
   if (keep && !state.editing) localStorage.removeItem(compose.key())
   state.thread = thread
   usageReport(null)
@@ -88,24 +90,28 @@ function display(thread, keep=false) {
   if (innerWidth<=930) document.body.classList.add('closed')
 }
 function fresh() {
-  if (state.run || state.lock || state.voice || compose.blocked()) return
+  if (state.question || state.run || state.lock || state.voice || compose.blocked()) return
   display(null)
   $('cwd').focus()
 }
 async function open(action,params) {
-  if (state.run || state.lock || state.voice || compose.blocked()) return
+  if (state.question || state.run || state.lock || state.voice || compose.blocked()) return
   state.lock = true
   controls()
   notice()
   try { display(await api(action,params)) }
   finally { state.lock=false; controls() }
 }
+async function startTurn(params) {
+  completed=null
+  const turn = await api('send',params)
+  if (completed !== turn) state.run = turn
+}
 async function send(other=false,next=null) {
   if (!next && ($('send').disabled || compose.enqueue(input.value,other))) return
   const {text,images,model,effort}=next||{text:input.value,images:compose.images,model:$('model').value,effort:$('effort').value||null}
   const cwd=$('cwd').value.trim(), media=images.length?{images}:{}
   state.lock=true
-  completed=null
   controls()
   notice()
   try {
@@ -117,8 +123,7 @@ async function send(other=false,next=null) {
     if (branch?.last) display(await api('fork',{id:state.thread.id,last:branch.last}),true)
     else if (!state.thread || branch) display(await api('new',{cwd,model,...($('readOnly').checked?{readOnly:true}:{})}),true)
     localStorage.cwd = cwd
-    const turn = await api('send',{text,model,effort,id:state.thread.id,...media})
-    if (completed !== turn) state.run = turn
+    await startTurn({text,model,effort,id:state.thread.id,...media})
     if (!next) compose.sent()
     if (!state.thread.name && !state.thread.preview) $('title').textContent = text
   } finally { state.lock=false; controls(); input.focus() }
@@ -168,8 +173,8 @@ ws.onmessage = ({data:raw})=>{
   if (event==='ready') return ready(data)
   if (event==='fatal') return notice(data)
   if (event==='quota') return refresh.push(data)
-  if (event==='resolved') return resolved(data,api)
-  if (event==='request') return approval(data,api,state)
+  if (event==='resolved') return ask.resolved(data)
+  if (event==='request') return ask.request(data)
   if (work.event(event,data)) return
   if (!state.thread || data.threadId!==state.thread.id) return
   if (event==='thread/name/updated' && data.threadName) $('title').textContent = data.threadName
@@ -180,10 +185,17 @@ ws.onmessage = ({data:raw})=>{
   }
   if (event==='thread/tokenUsage/updated') return usageReport(data.tokenUsage)
   stream(event,data)
+  if ((event==='item/started' || event==='item/completed') && data.item?.type==='agentMessage') {
+    ask.message(data.turnId,data.item)
+  }
   if (event==='turn/completed') {
-    const paused=questionDone(data)
+    for (const item of data.turn.items || []) {
+      if (item.type==='agentMessage') ask.message(data.turn.id,item,true)
+    }
+    const paused=ask.finished(data.turn.id)
     if (!paused && data.turn.status==='interrupted') notice(t('Antwort abgebrochen.'))
     completed = data.turn.id
+    if (state.run && state.run!==completed) return
     state.run=null; controls()
     compose.finish(paused?null:data.turn.status);refresh.read();side.reload()
   }

@@ -99,13 +99,21 @@ textarea:focus-visible{outline:none}
 #branch{color:var(--accent)}
 dialog{background:var(--panel);border:1px solid #454661;border-radius:16px;width:min(480px,95vw);padding:24px}
 dialog::backdrop{background:#0009}
-#approval fieldset{margin:14px 0;padding:12px;border:1px solid var(--line);border-radius:12px}
-#approval legend{color:var(--mint);padding:0 6px}
-#approval .choice{display:block;width:100%;text-align:left;border:1px solid var(--line);margin:7px 0}
-#approval .choice small{display:block}
-#approval .choice[aria-pressed=true]{border-color:var(--mint);background:#193433}
-#approval fieldset input{margin:6px 0 0}
-#approval output{display:block;color:#ffbeac;margin:8px 0}
+.question-text:has(~ .question-card){display:none}
+.question-card,.question-summary{margin:12px 0;padding:16px;background:var(--panel);border:1px solid #454661;border-radius:16px}
+.question-card strong,.question-summary strong{display:block;color:var(--mint)}
+.question-card fieldset{min-width:0;margin:14px 0;padding:0;border:0}
+.question-card legend{color:var(--accent);padding:0;font-size:13px}
+.question-card p,.question-summary p{margin:4px 0;white-space:pre-wrap}
+.question-card .choice{display:block;width:100%;text-align:left;border:1px solid #454661;margin:7px 0;position:relative;padding-left:36px}
+.question-card .choice::before{content:'';position:absolute;top:12px;left:12px;width:12px;height:12px;border-radius:50%;border:1px solid var(--dim)}
+.question-card .choice small{display:block}
+.question-card .choice[aria-pressed=true]{border-color:var(--mint);background:#193433}
+.question-card .choice[aria-pressed=true]::before{border-color:var(--mint);background:var(--mint);box-shadow:inset 0 0 0 3px #193433}
+.question-card input{width:100%;margin-top:4px}
+.question-actions{display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap}
+.question-actions .reply{background:var(--accent);color:var(--bg);font-weight:600}
+#approval output,.question-card output{display:block;color:#ffbeac;margin:8px 0}
 dialog input{width:100%;margin-bottom:14px}
 dialog pre{white-space:pre-wrap;overflow-wrap:anywhere;max-height:45vh}
 article{margin:22px 0;min-width:0;overflow-wrap:anywhere}

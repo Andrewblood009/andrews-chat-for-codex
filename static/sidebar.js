@@ -73,7 +73,7 @@ export function sidebar(api, state, open, fresh) {
     if (!groups.size) nav.append(el('small',t('Keine Chats gefunden')))
   }
   function menu(r) {
-    if (state.run || state.lock || state.voice) return
+    if (state.question || state.run || state.lock || state.voice) return
     const archived = $('archive').checked, id = r.id
     $('name').value = r.name || r.preview || ''
     $('pin').hidden = archived
