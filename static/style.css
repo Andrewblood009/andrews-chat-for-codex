@@ -109,6 +109,14 @@ dialog::backdrop{background:#0009}
 dialog input{width:100%;margin-bottom:14px}
 dialog pre{white-space:pre-wrap;overflow-wrap:anywhere;max-height:45vh}
 article{margin:22px 0;min-width:0;overflow-wrap:anywhere}
+article.user.long{cursor:pointer}
+.user .preview{font-size:15px;line-height:1.65}
+.user:not(.expanded) .preview{max-height:calc(7lh + 7px);overflow:clip}
+.user.long:not(.expanded) .preview{mask-image:linear-gradient(black 84%,transparent)}
+.user .fold{color:var(--accent);font-size:13px;padding:4px 0;margin-top:5px}
+.user .fold::after{content:" ⌄"}
+.user.expanded .fold::after{content:" ⌃"}
+.row.pinned button:first-child::before{content:"★ ";color:var(--mint)}
 article.user{background:#222332;margin-left:9%;border-radius:16px;padding:8px 18px 14px}
 article .line{justify-content:flex-start;flex-wrap:wrap}
 .language{display:flex;align-items:center;justify-content:space-between;color:var(--dim);font-size:13px;padding:0 6px}

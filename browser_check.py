@@ -112,6 +112,24 @@ try:
         assert page.evaluate("window.copied") == '**Hallo**\n\n|a|b|\n|-|-|\n|1|2|\n\n```python\nprint(42)\n```'
         from answer_check import check_answers
         check_answers(page)
+        frames.clear()
+        page.evaluate(r"""async () => {
+          const chat = await import('/static/chat.js')
+          window.longText = Array.from({length:18},(_,i)=>'Zeile '+i).join('\n')
+          chat.history([{id:'long',items:[{type:'userMessage',id:'u',
+            content:[{type:'text',text:longText}]}]}],()=>{})
+        }""")
+        fold = page.locator('.user .fold')
+        fold.wait_for(timeout=4000)
+        preview = page.locator('.user .preview')
+        assert 170 < preview.bounding_box()['height'] < 185
+        preview.click()
+        assert preview.bounding_box()['height'] > 400
+        fold.click()
+        page.locator('.user .line button').last.click()
+        assert page.evaluate('window.copied === window.longText')
+        assert fold.get_attribute('aria-expanded')=='false'
+        assert frames==[]
         page.locator('#prompt').fill('Test')
         page.locator('#mic').click()
         page.locator('#mic.recording').wait_for(timeout=5000)

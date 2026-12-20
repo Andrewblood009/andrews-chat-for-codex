@@ -70,6 +70,13 @@ def check_actions(browser, url):
     page.locator('#refreshStatus.failed').wait_for()
     assert page.locator('#refresh').is_enabled()
     assert 'Offline' in page.locator('#notice').inner_text()
+    count = len(calls)
+    page.locator('.row button').last.click()
+    page.locator('#pin').click()
+    assert page.locator('.row.pinned').count()==1
+    page.locator('.row button').last.click()
+    page.locator('#pin').click()
+    assert page.locator('.row.pinned').count()==0 and len(calls)==count
     page.get_by_text('Neu',exact=True).last.click()
     page.get_by_text('Bearbeiten',exact=True).last.click()
     assert page.locator('#prompt').input_value() == 'two'

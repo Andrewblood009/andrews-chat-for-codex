@@ -4,6 +4,7 @@ import {$,el,button} from './ui.js'
 export function sidebar(api, state, open, fresh) {
   let rows = [], version = 0
   const collapsed = new Set()
+  const pins = new Set(JSON.parse(localStorage.getItem('pinnedChats') || '[]'))
   async function reload() {
     const id = ++version
     const arrow = $('reload')
@@ -34,7 +35,7 @@ export function sidebar(api, state, open, fresh) {
   function render() {
     const nav = $('threads'), groups = new Map(), query = $('search').value.toLowerCase()
     nav.replaceChildren()
-    for (const r of rows) {
+    for (const r of [...rows].sort((a,b)=>Number(pins.has(b.id))-Number(pins.has(a.id)))) {
       if ($('filter').value && $('filter').value !== r.cwd) continue
       const title = r.name || r.preview || t('Neuer Chat')
       if (!(title+' '+r.preview+' '+r.cwd).toLowerCase().includes(query)) continue
@@ -49,6 +50,7 @@ export function sidebar(api, state, open, fresh) {
         nav.append(group)
       }
       const row = el('div',null,'row'+(state.thread?.id===r.id?' selected':''))
+      row.classList.toggle('pinned',pins.has(r.id))
       const chat = button(title,()=> $('archive').checked ? menu(r) : open('resume',{id:r.id}))
       chat.title = title+' · '+r.cwd
       const more = button('•••',()=>menu(r))
@@ -62,6 +64,15 @@ export function sidebar(api, state, open, fresh) {
     if (state.run || state.lock || state.voice) return
     const archived = $('archive').checked, id = r.id
     $('name').value = r.name || r.preview || ''
+    $('pin').hidden = archived
+    $('pin').textContent = t(pins.has(id)?'Lösen':'Anheften')
+    $('pin').onclick = ()=>{
+      if (pins.has(id)) pins.delete(id)
+      else pins.add(id)
+      localStorage.setItem('pinnedChats',JSON.stringify([...pins]))
+      $('actions').close()
+      render()
+    }
     $('move').textContent = archived ? t('Wiederherstellen') : t('Archivieren')
     $('fork').hidden = $('rename').hidden = $('name').disabled = archived
     $('dismiss').onclick = () => $('actions').close()

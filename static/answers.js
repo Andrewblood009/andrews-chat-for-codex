@@ -27,8 +27,48 @@ function combined(parts) {
   return output.join('\n\n')
 }
 
+const sizes = new ResizeObserver(entries=>{
+  for (const {target} of entries) {
+    const node = target.closest('article.user')
+    if (!node) continue
+    const limit = parseFloat(getComputedStyle(target).lineHeight)*7 + 7
+    const long = target.scrollHeight > limit + 1
+    node.classList.toggle('long',long)
+    node.querySelector('.fold').hidden = !long
+  }
+})
+
+export function userBody(node,bar,body) {
+  const previous = node.querySelector('.markdown')
+  if (previous) sizes.unobserve(previous)
+  const clip = el('div',null,'preview')
+  clip.append(body)
+  const toggle = el('button',null,'fold')
+  toggle.hidden = true
+  function update() {
+    const open = node.classList.contains('expanded')
+    toggle.setAttribute('aria-expanded',String(open))
+    toggle.textContent = t(open?'Weniger anzeigen':'Mehr anzeigen')
+  }
+  function flip() {
+    node.classList.toggle('expanded')
+    update()
+    if (!node.classList.contains('expanded') && node.getBoundingClientRect().top < $('scroll').getBoundingClientRect().top)
+      node.scrollIntoView({block:'start'})
+  }
+  toggle.onclick = flip
+  node.onclick = e=>{
+    if (node.classList.contains('long') && !e.target.closest('button,a,input,select,textarea')
+        && window.getSelection().isCollapsed) flip()
+  }
+  update()
+  node.replaceChildren(bar,clip,toggle)
+  sizes.observe(body)
+}
+
 let current
 export function clearAnswers() {
+  sizes.disconnect()
   current = null
   $('messages').replaceChildren()
 }

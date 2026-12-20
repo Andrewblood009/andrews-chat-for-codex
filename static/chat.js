@@ -1,5 +1,5 @@
 import {t,stamp} from './locale.js'
-import {addPart,clearAnswers,updatePart} from './answers.js'
+import {addPart,clearAnswers,updatePart,userBody} from './answers.js'
 import {$,el,copy,button} from './ui.js'
 
 const md = window.markdownit({html:false,breaks:true}).disable('image')
@@ -100,7 +100,8 @@ function draw(turn,i, timestamp) {
     return
   }
   bar.append(copy(raw))
-  if (user || i.type==='error') {
+  if (user) return userBody(node,bar,markdown(raw))
+  if (i.type==='error') {
     node.replaceChildren(bar,markdown(raw))
     return
   }
