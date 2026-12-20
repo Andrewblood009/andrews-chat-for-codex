@@ -30,7 +30,7 @@ function markdown(raw) {
 }
 
 const types = {reasoning:t('Denkschritte'),commandExecution:'Terminal',fileChange:t('Dateiänderungen'),
-  plan:'Plan',agentMessage:'Codex',userMessage:t('Du'),diff:t('Änderungen im Turn'),webSearch:t('Websuche'),
+  plan:'Plan',agentMessage:'Agent (Codex)',userMessage:t('Du'),diff:t('Änderungen im Turn'),webSearch:t('Websuche'),
   mcpToolCall:'MCP',dynamicToolCall:t('Werkzeug'),error:t('Fehler'),turnPlan:t('Arbeitsschritte')}
 const rows = new Map(), dirty = new Map()
 let frame

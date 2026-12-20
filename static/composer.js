@@ -77,7 +77,7 @@ export function composer(state,controls,send,api) {
   }
   function finish(status){
     if($('alerts').checked && document.hidden && 'Notification' in window && Notification.permission==='granted'){
-      try {new Notification('Codex Chat',{body:$('title').textContent.slice(0,90)})} catch {}
+      try {new Notification("Andrew's Chat for Codex",{body:$('title').textContent.slice(0,90)})} catch {}
     }
     if(ctx && $('sound').checked){
       const o=ctx.createOscillator(),g=ctx.createGain()

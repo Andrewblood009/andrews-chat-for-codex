@@ -128,7 +128,7 @@ export default {
   "Kein Mikrofon gefunden.": "Микрофон не найден.",
   "Das Mikrofon ist belegt oder nicht erreichbar.": "Микрофон занят или недоступен.",
   "Bitte erlaube den Mikrofonzugriff in den Browser- und Windows-Einstellungen.": "Разрешите микрофон в браузере и Windows.",
-  "Bitte öffne Codex Chat in einem aktuellen Chrome oder Edge.": "Откройте Codex Chat в новом Chrome или Edge.",
+  "Bitte öffne Andrew's Chat for Codex in einem aktuellen Chrome oder Edge.": "Откройте Andrew's Chat for Codex в новом Chrome или Edge.",
   "Diktat fehlgeschlagen.": "Ошибка диктовки.",
   "Kein Mikrofonsignal. Bitte prüfe dein Eingabegerät.": "Нет сигнала. Проверьте микрофон.",
   "Keine Sprache erkannt. Bitte näher am Mikrofon sprechen.": "Нет речи. Говорите ближе к микрофону.",

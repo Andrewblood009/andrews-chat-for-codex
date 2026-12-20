@@ -50,7 +50,7 @@ export function dictation(state, controls) {
         method:'POST', body:new Blob(s.chunks,{type:'application/octet-stream'}),
         signal:s.controller.signal
       })
-      if (response.status === 404) throw Error('Bitte Codex Chat schließen und über das Desktop-Symbol neu starten.')
+      if (response.status === 404) throw Error("Bitte Andrew's Chat for Codex schließen und über das Desktop-Symbol neu starten.")
       const result = await response.json()
       if (!response.ok) throw Error(result.error || t('Diktat fehlgeschlagen.'))
       if (active !== s) return
@@ -72,7 +72,7 @@ export function dictation(state, controls) {
   async function toggle() {
     if (active) return stop(active)
     if (!navigator.mediaDevices?.getUserMedia || !window.AudioWorkletNode)
-      return notice(t('Bitte öffne Codex Chat in einem aktuellen Chrome oder Edge.'))
+      return notice(t("Bitte öffne Andrew's Chat for Codex in einem aktuellen Chrome oder Edge."))
     notice()
     const s = active = {controller:new AbortController(), chunks:[],
       start:input.selectionStart, end:input.selectionEnd}

@@ -42,7 +42,7 @@ class Rpc:
                 self.job = guard(self.proc.pid)
             self.reader = asyncio.create_task(self.listen())
             result = await self.call("initialize", {
-                "clientInfo": {"name": "local_codex_chat", "version": "1.0.0"}})
+                "clientInfo": {"name": "andrews-chat-for-codex", "version": "1.0.0"}})
             await self.send({"method": "initialized"})
             return result
         except BaseException:

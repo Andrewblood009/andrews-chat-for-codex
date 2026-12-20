@@ -7,8 +7,8 @@ from urllib.error import URLError
 from playwright.sync_api import sync_playwright
 
 os.environ.update(TEMP=str(Path('.tmp').resolve()), TMP=str(Path('.tmp').resolve()),
-                  CODEX_CHAT_NO_BROWSER='1')
-os.environ['CODEX_CHAT_PORT'] = '18765'
+                  ANDREWSCHAT_NO_BROWSER='1')
+os.environ['ANDREWSCHAT_PORT'] = '18765'
 url = "http://127.0.0.1:18765"
 if not Path('.tmp/voice-test.wav').is_file():
     Path('.tmp').mkdir(exist_ok=True)
@@ -35,6 +35,8 @@ try:
         import json
         page.on('websocket', lambda ws: ws.on('framesent', lambda raw: frames.append(json.loads(raw)['action'])))
         page.goto(url)
+        assert page.title() == "Andrew's Chat for Codex"
+        assert page.locator(".brand span").inner_text() == page.title()
         page.wait_for_function("""() => document.querySelector('#model').options.length &&
             document.querySelector('#threads').textContent &&
             document.querySelector('#limits').textContent.includes('%')""")

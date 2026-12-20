@@ -10,7 +10,7 @@ set "PY=.venv\Scripts\python.exe"
 if errorlevel 1 goto failed
 ("%PY%" server.py --open
 if not errorlevel 1 exit /b 0
-echo Codex Chat wurde mit einem Fehler beendet. Siehe Meldung oben.
+echo Andrew's Chat for Codex wurde mit einem Fehler beendet. Siehe Meldung oben.
 exit /b 1
 )
 :failed

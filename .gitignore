@@ -10,3 +10,18 @@ schemas/
 *.sqlite*
 *.lnk
 .codex/
+
+# Local credentials, databases, browser state and release artifacts
+*.pem
+*.key
+*.pfx
+*.p12
+*.db
+*.db-*
+auth.json
+credentials.json
+browser-profile/
+user-data-dir/
+.playwright/
+*.exe
+*.zip

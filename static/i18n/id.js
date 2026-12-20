@@ -128,7 +128,7 @@ export default {
   "Kein Mikrofon gefunden.": "Mikrofon tidak ditemukan.",
   "Das Mikrofon ist belegt oder nicht erreichbar.": "Mikrofon sibuk atau tidak tersedia.",
   "Bitte erlaube den Mikrofonzugriff in den Browser- und Windows-Einstellungen.": "Izinkan mikrofon di peramban dan Windows.",
-  "Bitte öffne Codex Chat in einem aktuellen Chrome oder Edge.": "Buka Codex Chat di Chrome atau Edge terbaru.",
+  "Bitte öffne Andrew's Chat for Codex in einem aktuellen Chrome oder Edge.": "Buka Andrew's Chat for Codex di Chrome atau Edge terbaru.",
   "Diktat fehlgeschlagen.": "Dikte gagal.",
   "Kein Mikrofonsignal. Bitte prüfe dein Eingabegerät.": "Tidak ada sinyal. Periksa mikrofon.",
   "Keine Sprache erkannt. Bitte näher am Mikrofon sprechen.": "Suara tidak terdeteksi. Dekati mikrofon.",

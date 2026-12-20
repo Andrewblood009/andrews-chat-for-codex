@@ -1,4 +1,6 @@
-# Codex Chat für Windows
+# Andrew's Chat for Codex
+
+Unabhängige Windows-App für die OpenAI Codex CLI. Dieses Projekt stammt von der Community und wird von OpenAI weder betrieben noch unterstützt. Die CLI und ein eigenes Konto sind erforderlich.
 
 Mehrsprachige, unabhängige Browseroberfläche für die OpenAI Codex CLI. Mit Live-Antworten, Chatverlauf, Modellwahl, Kontingentanzeige und optionalem lokalem Diktat. **Der Chat verwendet die OpenAI-Modelle der Codex CLI.** Melde dich in der CLI mit deinem eigenen ChatGPT-Konto mit Codex-Zugang an. Modelle, Chats und Kontingente stammen aus dieser Anmeldung. Für den Textchat musst du kein lokales KI-Modell herunterladen.
 
@@ -6,14 +8,16 @@ Whisper ist ausschließlich für das optionale Mikrofon zuständig. Es wandelt S
 
 ## Installation
 
+Die App verwendet standardmäßig Port 8765. Schließe vor der Installation alle laufenden Instanzen. Für eigene Startskripte stehen `ANDREWSCHAT_PORT` und `ANDREWSCHAT_NO_BROWSER` zur Verfügung.
+
 1. Unter Windows 10 oder 11 (x64) [Python 3.13](https://www.python.org/downloads/windows/) mit der Option **Add Python to PATH** installieren.
 2. Die [Codex CLI](https://developers.openai.com/codex/cli/) für Windows installieren. Im Terminal `codex` starten und die Anmeldung mit ChatGPT wählen. In einem neuen Terminal prüfen, dass `python --version` und `codex --version` funktionieren.
-3. Unter **Releases → Latest → Assets** die Datei **Codex-Chat-Setup.exe** herunterladen und starten. Das Setup ist nicht digital signiert. Windows kann eine Warnung zum unbekannten Herausgeber anzeigen.
-4. Das Setup installiert für das aktuelle Windows-Konto in `%LOCALAPPDATA%\Programs\Codex Chat` und erstellt automatisch ein Symbol auf dem Desktop und im Startmenü. Die Installation benötigt keine Administratorrechte. Bei einem bereits vorhandenen gleichnamigen Desktop-Symbol erhält der neue Link den Zusatz „(installiert)“.
-5. **Codex Chat** doppelklicken. Beim ersten Start werden Python-Pakete in einer eigenen Umgebung installiert. Das kann einige Minuten dauern.
-6. Optional im Startmenü **Codex Chat → Spracheingabe installieren** wählen. Das lädt [Whisper Small](https://huggingface.co/Systran/faster-whisper-small) von Hugging Face herunter (ca. 486 MB) und prüft die SHA-256-Werte.
+3. Unter **Releases → Latest → Assets** die Datei **andrews-chat-for-codex-setup.exe** herunterladen und starten. Das Setup ist nicht digital signiert. Windows kann eine Warnung zum unbekannten Herausgeber anzeigen.
+4. Das Setup installiert für das aktuelle Windows-Konto in `%LOCALAPPDATA%\Programs\Andrew's Chat for Codex` und erstellt automatisch ein Symbol auf dem Desktop und im Startmenü. Die Installation benötigt keine Administratorrechte. Bei einem bereits vorhandenen gleichnamigen Desktop-Symbol erhält der neue Link den Zusatz „(installiert)“.
+5. **Andrew's Chat for Codex** doppelklicken. Beim ersten Start werden Python-Pakete in einer eigenen Umgebung installiert. Das kann einige Minuten dauern.
+6. Optional im Startmenü **Andrew's Chat for Codex → Spracheingabe installieren** wählen. Das lädt [Whisper Small](https://huggingface.co/Systran/faster-whisper-small) von Hugging Face herunter (ca. 486 MB) und prüft die SHA-256-Werte.
 
-Für Updates alle Chat-Tabs schließen und das neue Setup ausführen. Zum Entfernen **Einstellungen → Apps → Installierte Apps → Codex Chat** verwenden. Die Codex CLI, ihre Anmeldung und die dort gespeicherten Chats bleiben erhalten. Eigene Projekte außerhalb des Installationsordners speichern.
+Für Updates der installierten App alle Chat-Tabs schließen und das neue Setup ausführen. Bei einem Git-Klon im Repository `powershell -ExecutionPolicy Bypass -File .\update.ps1` ausführen. Das Skript verwendet `git pull --ff-only` und überschreibt keine lokalen Änderungen. Danach `start.bat` erneut ausführen. Die Codex CLI, ihre Anmeldung und die dort gespeicherten Chats bleiben erhalten. Eigene Projekte außerhalb des Installationsordners speichern.
 
 ### Alternative ohne Setup
 
@@ -23,7 +27,7 @@ Das ZIP vollständig in einen beschreibbaren Ordner entpacken und **start.bat** 
 
 ## Start und Ende
 
-Doppelklick auf **Codex Chat** auf dem Desktop oder auf **start.bat**. Die Oberfläche öffnet sich unter http://127.0.0.1:8765 im Standardbrowser. Beim Start öffnet die Batchdatei den Browser einmal. Weitere Starts derselben Instanz werden ignoriert. Nach dem Schließen des letzten Chat-Tabs beendet sich der Server nach einer kurzen Wartezeit für ein mögliches Neuladen. Alternativ im Konsolenfenster Strg+C drücken.
+Doppelklick auf **Andrew's Chat for Codex** auf dem Desktop oder auf **start.bat**. Die Oberfläche öffnet sich unter http://127.0.0.1:8765 im Standardbrowser. Beim Start öffnet die Batchdatei den Browser einmal. Weitere Starts derselben Instanz werden ignoriert. Nach dem Schließen des letzten Chat-Tabs beendet sich der Server nach einer kurzen Wartezeit für ein mögliches Neuladen. Alternativ im Konsolenfenster Strg+C drücken.
 
 Vorausgesetzt sind Python 3.11 oder neuer und eine eingerichtete, angemeldete Codex CLI im PATH. Getestet mit Python 3.13 und Codex 0.179.0. Beim ersten Start richtet die Batchdatei bei Bedarf die lokale .venv ein. Für den Paketdownload und die Codex-Dienste ist Internet erforderlich. Die Weboberfläche einschließlich Markdown und Highlighting wird lokal ausgeliefert.
 
@@ -110,3 +114,12 @@ Der Live-Test ruft ausschließlich Initialisierung, Modelle, Thread-Liste und Ko
 ```
 
 Der Browser-Test startet start.bat ohne automatische Browseröffnung und prüft die Anzeige in Chrome. Schreibaktionen werden über einen simulierten WebSocket getestet.
+
+
+### Lokale Sicherheit und Drittanbieter
+
+Die Anmeldung bleibt bei der separat installierten CLI. Das Backend nutzt HTTP und WebSocket auf 127.0.0.1 mit Host- und Origin-Prüfungen. Es gibt kein separates lokales Anmeldeverfahren. Den Dienst nicht weiterleiten oder über einen Proxy freigeben. Lokale Programme können Browser-Header nachbilden. Projektpfade und je nach Einstellung Entwürfe bleiben im Browserprofil gespeichert.
+
+Der Lesemodus eines neuen Chats gilt für diesen Thread. Terminal, Git und GitHub nutzen separate Aufrufe über `command/exec`. Verlasse dich hierfür nicht auf die Sandbox des Chats. Prüfe Befehle und eingefügte Inhalte vor der Ausführung oder Weitergabe.
+
+Die [Drittanbieterhinweise](THIRD_PARTY_NOTICES.md) enthalten die Paketübersicht und Lizenzverweise.

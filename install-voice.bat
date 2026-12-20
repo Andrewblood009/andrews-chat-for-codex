@@ -7,5 +7,5 @@ if errorlevel 1 (
   pause
   exit /b 1
 )
-echo Sprachmodell installiert. Codex Chat ist bereit.
+echo Sprachmodell installiert. Andrew's Chat for Codex ist bereit.
 pause

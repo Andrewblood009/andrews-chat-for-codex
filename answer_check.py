@@ -63,7 +63,7 @@ def check_answers(page):
     }""")
     page.get_by_text('Teste jetzt.',exact=True).wait_for()
     assert page.get_by_text('Pruefe die Dateien.',exact=True).is_visible()
-    assert page.locator('.model-text .line b').all_text_contents() == ['Codex','Codex']
+    assert page.locator('.model-text .line b').all_text_contents() == ['Agent (Codex)','Agent (Codex)']
     assert page.locator('.model-text > .line button').count() == 0
     page.evaluate("""() => {
       emit('turn/completed',{turn:{id:'live',items:[

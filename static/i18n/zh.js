@@ -128,7 +128,7 @@ export default {
   "Kein Mikrofon gefunden.": "找不到麦克风。",
   "Das Mikrofon ist belegt oder nicht erreichbar.": "麦克风忙或不可用。",
   "Bitte erlaube den Mikrofonzugriff in den Browser- und Windows-Einstellungen.": "请在浏览器和 Windows 中允许访问麦克风。",
-  "Bitte öffne Codex Chat in einem aktuellen Chrome oder Edge.": "请用新版 Chrome 或 Edge 打开 Codex Chat。",
+  "Bitte öffne Andrew's Chat for Codex in einem aktuellen Chrome oder Edge.": "请用新版 Chrome 或 Edge 打开 Andrew's Chat for Codex。",
   "Diktat fehlgeschlagen.": "听写失败。",
   "Kein Mikrofonsignal. Bitte prüfe dein Eingabegerät.": "无信号。请检查麦克风。",
   "Keine Sprache erkannt. Bitte näher am Mikrofon sprechen.": "未检测到语音。请靠近麦克风。",

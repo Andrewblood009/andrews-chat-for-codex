@@ -9,9 +9,9 @@ from urllib.error import URLError
 
 from playwright.sync_api import sync_playwright
 
-os.environ.update(CODEX_CHAT_PORT="18766", TEMP=str(Path(".tmp").resolve()),
+os.environ.update(ANDREWSCHAT_PORT="18766", TEMP=str(Path(".tmp").resolve()),
                   TMP=str(Path(".tmp").resolve()))
-os.environ.pop("CODEX_CHAT_NO_BROWSER", None)
+os.environ.pop("ANDREWSCHAT_NO_BROWSER", None)
 url = "http://127.0.0.1:18766"
 instrument = """
 import os,runpy
@@ -32,7 +32,7 @@ with sync_playwright() as pw:
         print(tab.locator("#model option").all_text_contents())
         assert subprocess.run(["cmd.exe","/d","/c","start.bat"], timeout=8,
                               stdin=subprocess.DEVNULL,
-                              env={**os.environ,"CODEX_CHAT_NO_BROWSER":"1"}).returncode == 0
+                              env={**os.environ,"ANDREWSCHAT_NO_BROWSER":"1"}).returncode == 0
         tab.reload()
         tab.wait_for_function(ready)
         other = tab.context.new_page()

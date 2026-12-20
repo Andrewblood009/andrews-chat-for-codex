@@ -12,7 +12,7 @@ small,#status,.line,.archive,.folder,summary{color:var(--dim);font-size:12px}
 aside,main{display:flex;flex-direction:column;min-width:0}
 aside{background:#14151b;border-right:1px solid var(--line);width:276px;padding:20px 14px;gap:10px}
 .brand,.line,header,.tools,#limits,.folder,.row,.archive{display:flex;align-items:center;gap:8px}
-.brand{font-size:17px;font-weight:600;padding:0 6px 12px}
+.brand{font-size:15px;line-height:1.25;font-weight:600;padding:0 6px 12px}
 .brand img{width:32px}
 .brand small{margin-left:auto;font-size:10px;letter-spacing:1px;color:var(--mint)}
 #new,#allow,#rename{background:#302e4d;color:#d9d4ff;text-align:left}

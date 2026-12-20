@@ -12,7 +12,7 @@ from rpc import Rpc
 from voice import MAX_BYTES, dictate
 
 HOST = "127.0.0.1"
-PORT = int(os.getenv('CODEX_CHAT_PORT', '8765'))
+PORT = int(os.getenv('ANDREWSCHAT_PORT', '8765'))
 URL = f"http://{HOST}:{PORT}"
 STATIC = Path(__file__).parent / "static"
 clients = {}
@@ -124,9 +124,9 @@ async def main():
     await runner.setup()
     try:
         await web.TCPSite(runner, HOST, PORT).start()
-        print("Codex Chat", URL, "- Beenden mit Strg+C", flush=True)
+        print("Andrew's Chat for Codex", URL, "- Beenden mit Strg+C", flush=True)
         timer = asyncio.get_running_loop().call_later(120, stop.set)
-        if "--open" in sys.argv and not os.getenv("CODEX_CHAT_NO_BROWSER"):
+        if "--open" in sys.argv and not os.getenv("ANDREWSCHAT_NO_BROWSER"):
             os.startfile(URL)
         await stop.wait()
     finally:
@@ -135,7 +135,7 @@ async def main():
 
 if __name__ == "__main__":
     # Keep the handle alive until this instance exits.
-    instance = win32event.CreateMutex(None, False, f"Local\\CodexChatUI-{PORT}")
+    instance = win32event.CreateMutex(None, False, f"Local\\AndrewsChatForCodex-{PORT}")
     if win32api.GetLastError() == winerror.ERROR_ALREADY_EXISTS:
         sys.exit(0)
     try:

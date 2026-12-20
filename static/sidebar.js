@@ -3,7 +3,7 @@ import {$,el,button} from './ui.js'
 
 export function sidebar(api, state, open, fresh) {
   let rows = [], version = 0
-  const bus=new BroadcastChannel('codex-activity')
+  const bus=new BroadcastChannel('andrewschat-activity')
   const badges=new Map()
   const badge=r=>badges.get(r.id) ?? (r.status?.type==='active'?'running':'')
   function mark(id,running,broadcast=true){

@@ -128,7 +128,7 @@ export default {
   "Kein Mikrofon gefunden.": "マイクがありません。",
   "Das Mikrofon ist belegt oder nicht erreichbar.": "マイクが使用中か利用できません。",
   "Bitte erlaube den Mikrofonzugriff in den Browser- und Windows-Einstellungen.": "ブラウザーと Windows でマイクを許可してください。",
-  "Bitte öffne Codex Chat in einem aktuellen Chrome oder Edge.": "最新の Chrome または Edge で開いてください。",
+  "Bitte öffne Andrew's Chat for Codex in einem aktuellen Chrome oder Edge.": "最新の Chrome または Edge で開いてください。",
   "Diktat fehlgeschlagen.": "音声入力に失敗しました。",
   "Kein Mikrofonsignal. Bitte prüfe dein Eingabegerät.": "マイクの信号を確認してください。",
   "Keine Sprache erkannt. Bitte näher am Mikrofon sprechen.": "音声なし。マイクに近づいてください。",

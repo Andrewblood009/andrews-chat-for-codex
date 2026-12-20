@@ -128,7 +128,7 @@ export default {
   "Kein Mikrofon gefunden.": "माइक नहीं मिला।",
   "Das Mikrofon ist belegt oder nicht erreichbar.": "माइक व्यस्त या अनुपलब्ध है।",
   "Bitte erlaube den Mikrofonzugriff in den Browser- und Windows-Einstellungen.": "ब्राउज़र और Windows में माइक की अनुमति दें।",
-  "Bitte öffne Codex Chat in einem aktuellen Chrome oder Edge.": "नए Chrome या Edge में Codex Chat खोलें।",
+  "Bitte öffne Andrew's Chat for Codex in einem aktuellen Chrome oder Edge.": "नए Chrome या Edge में Andrew's Chat for Codex खोलें।",
   "Diktat fehlgeschlagen.": "आवाज़ लिखने में विफल।",
   "Kein Mikrofonsignal. Bitte prüfe dein Eingabegerät.": "सिग्नल नहीं। माइक जाँचें।",
   "Keine Sprache erkannt. Bitte näher am Mikrofon sprechen.": "आवाज़ नहीं मिली। माइक के पास बोलें।",

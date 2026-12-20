@@ -1,6 +1,6 @@
 $ErrorActionPreference = 'Stop'
 Add-Type -AssemblyName System.Drawing
-$icon = Join-Path $PSScriptRoot 'static\codex.ico'
+$icon = Join-Path $PSScriptRoot 'static\andrewschat.ico'
 $bmp = [Drawing.Bitmap]::new(256,256)
 $g = [Drawing.Graphics]::FromImage($bmp)
 $g.SmoothingMode = 'AntiAlias'
@@ -22,7 +22,7 @@ $out.Write($png.ToArray())
 $out.Close()
 $g.Dispose()
 $bmp.Dispose()
-$path = Join-Path ([Environment]::GetFolderPath('DesktopDirectory')) 'Codex Chat.lnk'
+$path = Join-Path ([Environment]::GetFolderPath('DesktopDirectory')) "Andrew's Chat for Codex.lnk"
 if (Test-Path -LiteralPath $path) {throw 'Verknuepfung bereits vorhanden'}
 $link = (New-Object -ComObject WScript.Shell).CreateShortcut($path)
 $link.TargetPath = Join-Path $PSScriptRoot 'start.bat'
