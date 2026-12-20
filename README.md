@@ -1,6 +1,6 @@
 # Codex Chat für Windows
 
-Deutschsprachige, unabhängige Browseroberfläche für die OpenAI Codex CLI. Mit Live-Antworten, Chatverlauf, Modellwahl, Kontingentanzeige und optionalem lokalem Diktat. **Der Chat verwendet die OpenAI-Modelle der Codex CLI.** Melde dich in der CLI mit deinem eigenen ChatGPT-Konto mit Codex-Zugang an. Modelle, Chats und Kontingente stammen aus dieser Anmeldung. Für den Textchat musst du kein lokales KI-Modell herunterladen.
+Mehrsprachige, unabhängige Browseroberfläche für die OpenAI Codex CLI. Mit Live-Antworten, Chatverlauf, Modellwahl, Kontingentanzeige und optionalem lokalem Diktat. **Der Chat verwendet die OpenAI-Modelle der Codex CLI.** Melde dich in der CLI mit deinem eigenen ChatGPT-Konto mit Codex-Zugang an. Modelle, Chats und Kontingente stammen aus dieser Anmeldung. Für den Textchat musst du kein lokales KI-Modell herunterladen.
 
 Whisper ist ausschließlich für das optionale Mikrofon zuständig. Es wandelt Sprache auf deinem PC in einen bearbeitbaren Text um. Die Antwort erzeugt Codex.
 
@@ -29,7 +29,9 @@ Vorausgesetzt sind Python 3.11 oder neuer und eine eingerichtete, angemeldete Co
 
 ## Sprache und Zeitangaben
 
-Unter **Einstellungen > Anzeige** schaltet **Sprache / Language** die Oberfläche und die Diktatsprache zwischen Deutsch und Englisch um. Die Auswahl bleibt in diesem Browser gespeichert. Nachrichten und Projektinhalte werden nicht übersetzt.
+Unter **Einstellungen > Anzeige** schaltet **Sprache / Language** die Oberfläche und die Diktatsprache gemeinsam um. Verfügbar sind Deutsch, Englisch, Spanisch, Französisch, brasilianisches Portugiesisch, vereinfachtes Chinesisch, Japanisch, Hindi, Indonesisch und Russisch. Die Auswahl bleibt in diesem Browser gespeichert. Nachrichten und Projektinhalte werden nicht übersetzt. Die Auswahl sendet keine Anfrage an Codex.
+
+Die deutschen Originaltexte dienen als Schlüssel und Rückfallwert. Pro weiterer Sprache gibt es eine Datei unter `static/i18n/`. Für neue Sprachen die Einträge von `en.js` übernehmen, die Werte übersetzen, den Sprachcode in `static/locale.js` registrieren und die Whisper-Unterstützung in `voice.py` prüfen.
 
 Neben den Nachrichten steht die lokale Zeit. Wenn Codex keine einzelne Zeit gespeichert hat, markiert **≈** den Beginn oder das Ende des Auftrags. Bei Live-Text ohne gespeicherte Zeit wird die Empfangszeit angezeigt. Der Tooltip nennt die Quelle und Zeitzone.
 
@@ -63,7 +65,7 @@ Das Zahnrad oben rechts öffnet die Anzeigeoptionen, Textvorlagen und den Link z
 
 Mikrofon rechts neben der Modellauswahl anklicken oder Alt+M drücken und beim ersten Mal den Mikrofonzugriff erlauben. Das rote Quadrat oder erneut Alt+M beendet das Diktat. Esc verwirft es. Nach maximal drei Minuten endet die Aufnahme automatisch. Der Text erscheint an der Cursorposition oder ersetzt die markierte Passage. Du entscheidest, wann du sendest.
 
-Whisper Small erkennt Deutsch auf der CPU. Beim ersten Diktat dauert das Laden einige Sekunden. Das Modell liegt unter speech-model/ (Systran/faster-whisper-small). Die Oberfläche verarbeitet Mikrofonaufnahmen im Arbeitsspeicher auf diesem Rechner. Erst beim Senden geht der Nachrichtentext an Codex. Für die Aufnahme eignet sich ein aktueller Chrome oder Edge.
+Whisper Small verarbeitet das Diktat in der ausgewählten Sprache auf der CPU. Beim ersten Diktat dauert das Laden einige Sekunden. Das Modell liegt unter speech-model/ (Systran/faster-whisper-small). Die Oberfläche verarbeitet Mikrofonaufnahmen im Arbeitsspeicher auf diesem Rechner. Erst beim Senden geht der Nachrichtentext an Codex. Für die Aufnahme eignet sich ein aktueller Chrome oder Edge.
 
 **Gesamte Antwort kopieren** erscheint einmal pro Antwort und kopiert alle Modelltexte seit der zugehörigen Nutzernachricht in Reihenfolge, einschließlich Zwischenberichten, Tabellen und Code. Der Schalter **Schritte anzeigen** rechts neben dem Thinking-Modus blendet zusätzlich die von Codex gelieferten Denkschritte, Befehle, Ausgaben und Dateiänderungen ein und nimmt sie auch bei zugeklappten Details in die Kopie auf. Die eigene Nachricht bleibt außen vor. Die Auswahl wird lokal gespeichert. Codeblöcke lassen sich weiterhin separat kopieren.
 

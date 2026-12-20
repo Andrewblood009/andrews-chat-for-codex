@@ -7,7 +7,7 @@ with sync_playwright() as pw:
     chrome = pw.chromium.launch(channel='chrome')
     page = chrome.new_page(timezone_id="Europe/Vienna")
     page.route("http://127.0.0.1:18767/**", lambda r: r.fulfill(
-        path=Path("static") / (r.request.url.split('/')[-1] or "index.html")))
+        path=Path("static") / (r.request.url.partition('/static/')[2] or "index.html")))
     page.route_web_socket('**/ws*',lambda ws: None)
     page.clock.set_fixed_time("2026-12-19T08:30:00+01:00")
     page.goto("http://127.0.0.1:18767/")

@@ -1,4 +1,4 @@
-import {lang,locale,t} from './locale.js'
+import {locale,t} from './locale.js'
 import {$,quota,notice} from './ui.js'
 
 export function updates(api, side, loadModels) {
@@ -42,7 +42,7 @@ export function updates(api, side, loadModels) {
       } else {
         const time = new Date().toLocaleTimeString(locale())
         show(t('✓ Aktualisiert um')+' '+time,'success')
-        button.title = t(label)+(lang()==='en'?' · Last updated ':' · Zuletzt um ')+time
+        button.title = t(label)+' · '+t('Zuletzt um')+' '+time
       }
     } finally {
       button.disabled = false

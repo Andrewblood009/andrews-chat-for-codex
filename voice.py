@@ -10,6 +10,7 @@ MODEL = Path(__file__).resolve().parent / "speech-model"
 RATE = 16000
 MAX_BYTES = 2 * RATE * 181
 lock = Lock()
+LANGUAGES = {'de', 'en', 'es', 'fr', 'pt', 'zh', 'ja', 'hi', 'id', 'ru'}
 
 
 @lru_cache(maxsize=1)
@@ -51,7 +52,10 @@ async def dictate(request):
         return web.json_response({"error": "Bitte zuerst install-voice.bat ausführen."}, status=503)
     data = await request.read()
     try:
-        text = await asyncio.to_thread(recognize, data, 'en' if request.query.get('lang')=='en' else 'de')
+        language = request.query.get('lang', 'de')
+        if language not in LANGUAGES:
+            language = 'de'
+        text = await asyncio.to_thread(recognize, data, language)
     except ValueError as exc:
         return web.json_response({"error": str(exc)}, status=422)
     except Exception as exc:

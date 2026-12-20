@@ -32,7 +32,7 @@ export function quota(value = limits) {
   limits = value
   for (const id of ['primary','secondary']) {
     const w = value[id], box = $(id)
-    box.querySelector('b').textContent = w ? w.left + (lang()==='en'?'% left':' % frei') : '–'
+    box.querySelector('b').textContent = w ? w.left + (lang()==='de'?' ':'') + t('% frei') : '–'
     box.querySelector('progress').value = w?.left ?? 0
     const reset = box.querySelector('small')
     if (!w?.reset) { reset.removeAttribute('title'); reset.textContent = t('Kein Reset gemeldet'); continue }
@@ -47,9 +47,9 @@ export function quota(value = limits) {
       stamp.dateTime = w.reset
       reset.dataset.reset = w.reset+lang()
       reset.title = date.toLocaleString(locale())
-      reset.replaceChildren(el('span','Reset'),stamp,el('span',t('Noch')),el('span'))
+      reset.replaceChildren(el('span',t('Reset')),stamp,el('span',t('Noch')),el('span'))
     }
-    reset.lastElementChild.textContent = (days ? days+(lang()==='en'?' d ':' T. ') : '') + time
+    reset.lastElementChild.textContent = (days ? days+' '+t('T.')+' ' : '') + time
   }
 }
 setInterval(() => quota(), 1000)

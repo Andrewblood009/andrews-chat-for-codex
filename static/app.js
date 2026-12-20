@@ -1,6 +1,6 @@
 import {activity} from './answers.js'
 import {usageReport} from './settings.js'
-import {lang,t} from './locale.js'
+import {t,modelLabels} from './locale.js'
 import {updates} from './refresh.js'
 import {$,notice,approval,resolved} from './ui.js'
 import {history,stream} from './chat.js'
@@ -142,6 +142,7 @@ async function ready(cwd) {
   side.reload(); refresh.read()
   await loadModels(); input.focus()
 }
+document.addEventListener('languagechange',()=>modelLabels(models))
 let modelVersion = 0
 async function loadModels() {
   const version = ++modelVersion
@@ -150,12 +151,8 @@ async function loadModels() {
   if (!result.length) throw Error(t('Codex hat keine sichtbaren Modelle gemeldet.'))
   const previous = $('model').value, effort = $('effort').value
   models = result
-  $('model').replaceChildren(...models.map(m=>{
-    const option = new Option(m.displayName,m.model)
-    option.title = m.model + (m.isDefault ? (lang()==='en'?' · Default':' · Standard') : '')
-    return option
-  }))
-  $('model').title = models.length+(lang()==='en'?' models from Codex':' Modelle aus Codex')+' · model/list'
+  $('model').replaceChildren(...models.map(m=>new Option(m.displayName,m.model)))
+  modelLabels(models)
   const keep = models.some(m=>m.model===previous)
   $('model').value = keep ? previous : (models.find(m=>m.isDefault)||models[0]).model
   efforts(keep ? effort : undefined)

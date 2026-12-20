@@ -105,9 +105,9 @@ export function dictation(state, controls) {
       mic.title = mic.ariaLabel = t('Diktat beenden (Alt+M)')
       const started = Date.now()
       const update = ()=>{
-        const t = Math.floor((Date.now()-started)/1000)
-        info.textContent = (lang()==='en'?'Recording · ':'Aufnahme · ')+Math.floor(t/60)+':'+String(t%60).padStart(2,'0')+' / 3:00'
-        if (t >= 180) stop(s)
+        const elapsed = Math.floor((Date.now()-started)/1000)
+        info.textContent = t('Aufnahme')+' · '+Math.floor(elapsed/60)+':'+String(elapsed%60).padStart(2,'0')+' / 3:00'
+        if (elapsed >= 180) stop(s)
       }
       update()
       s.clock = setInterval(update,250)

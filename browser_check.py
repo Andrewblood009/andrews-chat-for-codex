@@ -139,6 +139,8 @@ try:
         assert page.locator('select:has(option[value=en])').count()==1
         assert page.locator('#settings #language').count()==1
         assert page.locator('#settings #prefSteps, #settings #steps').count()==0
+        from language_check import check_languages
+        check_languages(page)
         page.select_option('#language','en')
         page.get_by_text('Templates',exact=True).click()
         page.locator('#templateTitle').fill('Review')
