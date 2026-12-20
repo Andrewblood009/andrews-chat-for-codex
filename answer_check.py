@@ -99,7 +99,20 @@ def check_answers(page):
       emit('item/started',{item:{id:'cmd',type:'commandExecution',command:window.command}})
       emit('item/started',{item:{id:'r',type:'reasoning',summary:[]}})
     }""")
-    assert page.locator('article.step:visible').count()==1
+    assert page.locator('article.step:visible').count()==2
+    thinking = page.locator('.thinking .thought-label')
+    assert thinking.inner_text()=='Codex denkt'
+    widths = thinking.evaluate("""async el=>{
+      const a=el.getAnimations({subtree:true})[0]
+      a.pause()
+      const sizes=[120,570,1020,1470].map(ms=>{
+        a.currentTime=ms
+        return parseFloat(getComputedStyle(el,'::after').width)
+      })
+      a.play()
+      return sizes
+    }""")
+    assert widths[0]<widths[1]<widths[2] and widths[0]==widths[3]
     preview = page.locator('.command-preview')
     for width in (1280,390):
         page.set_viewport_size(dict(width=width,height=800))
@@ -115,6 +128,16 @@ def check_answers(page):
     page.locator('article details').last.locator('summary').click()
     assert page.locator('article details strong').inner_text()=='Plan'
     assert page.locator('article details[open]').count()==2
+    assert page.locator('.thinking').count()==0
+    page.evaluate("""() => {
+      emit('item/started',{item:{id:'empty',type:'reasoning',summary:[]}})
+      emit('turn/completed',{turn:{id:'live',items:[]}})
+    }""")
+    assert page.locator('.thought-note').inner_text()=='Denkschritt ohne Zusammenfassung'
+    assert page.locator('.thought-note details,.thinking').count()==0
+    page.select_option('#language','en')
+    assert page.locator('.thought-note').inner_text()=='Reasoning step without a summary'
+    page.select_option('#language','de')
     assert page.locator('article pre code').first.text_content()==page.evaluate('window.command')
     assert page.locator('article pre code').last.text_content()=='line1\\nline2'
     switch.click()

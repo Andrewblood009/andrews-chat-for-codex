@@ -117,6 +117,16 @@ article.user.long{cursor:pointer}
 .user .fold::after{content:" ⌄"}
 .user.expanded .fold::after{content:" ⌃"}
 .row.pinned button:first-child::before{content:"★ ";color:var(--mint)}
+.thought-note{margin:10px 0;padding:0 12px;font-size:13px;color:var(--dim)}
+.thinking .thought-label{color:var(--mint)}
+.thinking .thought-label::after,.thinking summary::before{
+ content:"...";display:inline-block;overflow:hidden;vertical-align:bottom;white-space:nowrap;
+ font-family:Consolas,monospace;width:1ch;color:var(--mint);animation:thinking-dots 1.35s steps(3,end) infinite}
+.thinking summary::before{margin-right:6px}
+@keyframes thinking-dots{from{width:1ch}to{width:4ch}}
+@media(prefers-reduced-motion:reduce){
+ .thinking .thought-label::after,.thinking summary::before{animation:none;width:3ch}
+}
 article.user{background:#222332;margin-left:9%;border-radius:16px;padding:8px 18px 14px}
 article .line{justify-content:flex-start;flex-wrap:wrap}
 .language{display:flex;align-items:center;justify-content:space-between;color:var(--dim);font-size:13px;padding:0 6px}

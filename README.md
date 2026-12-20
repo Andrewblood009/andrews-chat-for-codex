@@ -35,7 +35,7 @@ Neben den Nachrichten steht die lokale Zeit. Wenn Codex keine einzelne Zeit gesp
 
 ## Schritte anzeigen
 
-Der Chat fordert mit `summary: auto` die verfügbaren Zusammenfassungen von Codex an. Ob ein Modell eine Zusammenfassung liefert, kann je nach Aufgabe variieren. Ohne übermittelten Text erscheint kein leerer Denkblock. Die einzeilige Terminalvorschau zeigt den Anfang des Befehls und den Exit-Code. Aufklappen zeigt den gesamten gelieferten Befehl und die Ausgabe.
+Der Chat fordert mit `summary: auto` die verfügbaren Zusammenfassungen von Codex an. Ob ein Modell eine Zusammenfassung liefert, kann je nach Aufgabe variieren. Während eines gemeldeten Denkschritts laufen ein bis drei Punkte. Ohne übermittelten Text bleibt ein kurzer Hinweis ohne Aufklappfunktion. Die einzeilige Terminalvorschau zeigt den Anfang des Befehls und den Exit-Code. Aufklappen zeigt den gesamten gelieferten Befehl und die Ausgabe.
 
 ## Rückfragen
 

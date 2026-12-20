@@ -1,5 +1,5 @@
 import {t,stamp} from './locale.js'
-import {addPart,clearAnswers,updatePart,userBody} from './answers.js'
+import {thinking,addPart,clearAnswers,updatePart,userBody} from './answers.js'
 import {$,el,copy,button} from './ui.js'
 
 const md = window.markdownit({html:false,breaks:true}).disable('image')
@@ -87,8 +87,7 @@ function draw(turn,i, timestamp) {
   const {node} = record
   const raw = describe(i), bar = el('div',null,'line'), title = types[i.type] || i.type
   updatePart(record,i,raw,title)
-  node.hidden = i.type==='reasoning' && !raw.trim()
-  if (node.hidden) return
+  if (i.type==='reasoning' && thinking(node,i,raw)) return
   bar.append(el('b',t(title)))
   if (user || i.type==='agentMessage') {
     record.when = timestamp ?? record.when ?? {ms:Date.now(),kind:'Empfangen'}
@@ -144,9 +143,15 @@ export function stream(event,p) {
   if (event === 'turn/diff/updated') draw(turn,{type:'diff',id:'diff',diff:p.diff})
   if (event === 'turn/plan/updated') draw(turn,{...p,type:'turnPlan',id:'plan'})
   if (event === 'turn/completed') {
+    for (const [key,record] of rows) {
+      if (!key.startsWith(turn+'/') || !record.item.thinking) continue
+      record.item.thinking = false
+      dirty.delete(key)
+      draw(turn,record.item)
+    }
     for (const item of p.turn.items || []) {
       if (item.type === 'agentMessage') updateMessage(turn,item)
-      if (item.type === 'reasoning' && item.summary?.some(s=>s?.trim())) {
+      if (item.type === 'reasoning' && (!rows.has(turn+'/'+item.id) || item.summary?.some(s=>s?.trim()))) {
         dirty.delete(turn+'/'+item.id)
         draw(turn,item)
       }
@@ -159,6 +164,7 @@ export function stream(event,p) {
     const old = dirty.get(key)?.item || rows.get(key)?.item
     dirty.delete(key)
     const item = {...old,...p.item}
+    if (item.type==='reasoning') item.thinking = event==='item/started'
     if (old?.summary?.length && !item.summary?.some(s=>s?.trim())) item.summary = old.summary
     if (old?.content?.length && !item.content?.length) item.content = old.content
     if (old?.aggregatedOutput && !item.aggregatedOutput) item.aggregatedOutput = old.aggregatedOutput
@@ -168,6 +174,7 @@ export function stream(event,p) {
     const item = dirty.get(turn+'/'+p.itemId)?.item || rows.get(turn+'/'+p.itemId)?.item || {type,id:p.itemId}
     if (p.changes) item.changes = p.changes
     else if (type==='reasoning') {
+      item.thinking ??= true
       if (!event.includes('summary')) return
       const list = item.summary ||= [], index = p.summaryIndex ?? 0
       list[index] = (list[index]||'')+(p.delta||'')

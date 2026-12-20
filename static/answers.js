@@ -66,6 +66,15 @@ export function userBody(node,bar,body) {
   sizes.observe(body)
 }
 
+export function thinking(node,item,raw) {
+  node.classList.toggle('thinking',!!item.thinking)
+  node.classList.toggle('thought-note',!raw.trim())
+  if (raw.trim()) return false
+  const label = item.thinking ? 'Codex denkt' : 'Denkschritt ohne Zusammenfassung'
+  node.replaceChildren(el('span',t(label),'thought-label'))
+  return true
+}
+
 let current
 export function clearAnswers() {
   sizes.disconnect()
