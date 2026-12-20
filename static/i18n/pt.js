@@ -152,8 +152,6 @@ export default {
   "Arbeitsbereich": "Área de trabalho",
   "Bild hinzufügen": "Anexar imagem",
   "Arbeitsweise": "Fluxo de trabalho",
-  "Modus": "Modo",
-  "Einfach": "Simples",
   "Entwürfe lokal speichern": "Salvar rascunhos locais",
   "Benachrichtigungen": "Notificações",
   "Signalton": "Som",

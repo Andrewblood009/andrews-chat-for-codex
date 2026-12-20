@@ -152,8 +152,6 @@ export default {
   "Arbeitsbereich": "Рабочая область",
   "Bild hinzufügen": "Добавить изображение",
   "Arbeitsweise": "Рабочий процесс",
-  "Modus": "Режим",
-  "Einfach": "Простой",
   "Entwürfe lokal speichern": "Сохранять черновики локально",
   "Benachrichtigungen": "Уведомления",
   "Signalton": "Звук",

@@ -152,8 +152,6 @@ export default {
   "Arbeitsbereich": "Espacio de trabajo",
   "Bild hinzufügen": "Añadir imagen",
   "Arbeitsweise": "Flujo de trabajo",
-  "Modus": "Modo",
-  "Einfach": "Simple",
   "Entwürfe lokal speichern": "Guardar borradores locales",
   "Benachrichtigungen": "Notificaciones",
   "Signalton": "Sonido",

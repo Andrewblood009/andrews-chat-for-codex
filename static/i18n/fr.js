@@ -152,8 +152,6 @@ export default {
   "Arbeitsbereich": "Espace de travail",
   "Bild hinzufügen": "Ajouter une image",
   "Arbeitsweise": "Flux de travail",
-  "Modus": "Mode",
-  "Einfach": "Simple",
   "Entwürfe lokal speichern": "Enregistrer les brouillons locaux",
   "Benachrichtigungen": "Notifications",
   "Signalton": "Son",

@@ -137,7 +137,6 @@ def check_actions(browser, url):
     page.wait_for_function("() => !document.querySelector('#prompt').value")
     assert dict(calls)['steer']==dict(id='copy',turn='new',text='Meine Antwort')
     page.click('#settingsOpen')
-    page.select_option('#mode','enterprise')
     page.click('[data-panel="workflow"]')
     page.check('#queue')
     page.click('#settingsClose')

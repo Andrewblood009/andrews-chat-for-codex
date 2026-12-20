@@ -56,7 +56,7 @@ function select() {
 }
 function render(index=-1) {
   list.replaceChildren(new Option(t('Neue Vorlage'),'-1'),
-    ...templates.flatMap((item,i)=>item.cwd && ($('mode').value!=='enterprise'||item.cwd!==$('cwd').value)?[]:[new Option((item.cwd?'▣ ':'')+item.title,String(i))]))
+    ...templates.flatMap((item,i)=>item.cwd && item.cwd!==$('cwd').value?[]:[new Option((item.cwd?'▣ ':'')+item.title,String(i))]))
   list.value = String(index)
   select()
 }

@@ -53,15 +53,13 @@ Eigene Nachrichten zeigen zunächst bis zu sieben Zeilen. Auf die Fläche oder *
 
 Das Zahnrad oben rechts öffnet die Anzeigeoptionen, Textvorlagen und den Link zum neuesten Release. Die optionale Kontextanzeige schätzt die Auslastung aus dem letzten Tokenbericht der CLI und der Kontextgröße. Sie misst nicht das verbleibende Kontingent. Vorlagen bleiben im lokalen Browserspeicher. Keine Geheimnisse darin ablegen. Einfügen überträgt den Text nur in den Entwurf. Die Punkte bei „Codex arbeitet“ laufen bis zum Abschluss oder Abbruch des Auftrags.
 
-## Einfach und Enterprise
-
-Unter **Einstellungen → Anzeige → Modus** startet die Oberfläche mit **Einfach**. Der Browser merkt sich die Auswahl. Beide Modi verwenden deine Anmeldung und dieselbe Modellauswahl. Der Moduswechsel sendet nichts an ein Modell.
+## Chat und Arbeitsbereich
 
 - Über **＋**, Einfügen oder Ablegen im Eingabebereich kannst du bis zu sechs Bilder (PNG, JPEG, WebP, zusammen etwa 8 MB) anhängen. Eine Vorschau anklicken, um sie zu entfernen. Beim Senden benötigt das Modell Bildunterstützung und verarbeitet die Anhänge mit.
 - Unter **Arbeitsweise** lassen sich Signalton, Benachrichtigungen bei einem inaktiven Tab und lokale Textentwürfe aktivieren. Entwürfe liegen unverschlüsselt im Browser, getrennt nach Chat bzw. beim neuen Chat nach Projekt. Ausschalten löscht gespeicherte Entwürfe. Anhänge und Warteschlange bleiben nur im geöffneten Tab.
 - Ziehe den rechten Rand der Seitenleiste zum Ändern der Breite. Doppelklick stellt die Standardbreite wieder her. Laufende und neu abgeschlossene Chats werden bei eingehenden Meldungen markiert.
 
-**Enterprise** ergänzt das Symbol **▦** für den Arbeitsbereich. Mit Esc zurück zum Chat.
+Das Symbol **▦** neben der Bildauswahl öffnet den Arbeitsbereich. Mit Esc zurück zum Chat.
 
 - **Projekte** zeigt letzte Chats und öffnet Projekte oder Chats in separaten Tabs mit eigenem Codex-Prozess. Über ★ speicherst du einen Projektpfad mit optionaler Gruppe. Vermeide gleichzeitige Bearbeitungen derselben Dateien.
 - **Dateien** durchsucht den Projektordner nach Namen (Enter, bis zu 300 Treffer). Ein Klick fügt den relativen Pfad ein. Explorer öffnet den angezeigten Ordner.

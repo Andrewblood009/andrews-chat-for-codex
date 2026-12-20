@@ -152,8 +152,6 @@ export default {
   "Arbeitsbereich": "ワークスペース",
   "Bild hinzufügen": "画像を追加",
   "Arbeitsweise": "作業設定",
-  "Modus": "モード",
-  "Einfach": "シンプル",
   "Entwürfe lokal speichern": "下書きをローカル保存",
   "Benachrichtigungen": "通知",
   "Signalton": "通知音",

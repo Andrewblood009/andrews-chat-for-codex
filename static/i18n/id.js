@@ -152,8 +152,6 @@ export default {
   "Arbeitsbereich": "Ruang kerja",
   "Bild hinzufügen": "Tambah gambar",
   "Arbeitsweise": "Alur kerja",
-  "Modus": "Mode",
-  "Einfach": "Sederhana",
   "Entwürfe lokal speichern": "Simpan draf lokal",
   "Benachrichtigungen": "Notifikasi",
   "Signalton": "Suara",

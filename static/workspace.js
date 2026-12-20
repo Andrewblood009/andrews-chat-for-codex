@@ -95,7 +95,7 @@ export function workspace(api,state,side,compose){
     clearTimeout(timer)
     const end=input.selectionStart
     const match=input.value.slice(0,end).match(/(?:^|\s)([@$/])([^\s/\\]*)$/)
-    if(!e.isTrusted || !compose.pro() || !match)return
+    if(!e.isTrusted || !match)return
     const [,tag,q]=match, start=end-q.length-1
     timer=setTimeout(async()=>{
       try{
@@ -105,7 +105,7 @@ export function workspace(api,state,side,compose){
           options=[{title:'review',text:t('Prüfe den Code auf Fehler und nenne konkrete Fundstellen.')},...templates]
         }else if(tag==='$')options=(await run('skills')).map(x=>({title:x,text:'$'+x}))
         else options=(await run('files','',{query:q})).map(([x])=>({title:x,text:'@'+x}))
-        if(id!==version||!compose.pro()||input.selectionStart!==end)return
+        if(id!==version||input.selectionStart!==end)return
         for(const x of options.filter(x=>x.title.toLowerCase().includes(q.toLowerCase())).slice(0,6)){
           hint.append(button(x.title,()=>{
             if(input.readOnly)return
@@ -119,7 +119,7 @@ export function workspace(api,state,side,compose){
   input.addEventListener('keydown',e=>{if(e.key==='Escape'){version++;$('suggestions').replaceChildren()}})
   function start(open){
     const key=location.hash.slice(1)
-    if(!key.startsWith('launch.') || !localStorage[key] || !compose.pro())return
+    if(!key.startsWith('launch.') || !localStorage[key])return
     const {path,id}=JSON.parse(localStorage[key])
     localStorage.removeItem(key)
     history.replaceState(null,'','/')
@@ -129,7 +129,7 @@ export function workspace(api,state,side,compose){
   }
   function event(event,data){
     if(event==='command/exec/outputDelta'){output(data);return true}
-    if(compose.pro() && !event.endsWith('delta')){
+    if(!event.endsWith('delta')){
       debug.push(new Date().toLocaleTimeString()+' '+event)
       if(debug.length>200)debug.shift()
     }

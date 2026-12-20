@@ -4,7 +4,6 @@ import {t} from './locale.js'
 export function composer(state,controls,send,api) {
   const input=$('prompt'), images=[], queue=[]
   let reading=false, revision=0, ctx
-  const pro=()=>$('mode').value==='enterprise'
   const key=()=>'draft.'+(state.thread?.id||'new.'+$('cwd').value)
   function save() {
     if (!$('drafts').checked || state.editing) return
@@ -62,13 +61,12 @@ export function composer(state,controls,send,api) {
   box.ondragover=e=>e.preventDefault()
   box.ondrop=e=>{e.preventDefault();add([...e.dataTransfer.files])}
   function render(){
-    $('mode').disabled=queue.length>0
     $('queueList').replaceChildren(...queue.map(({text},i)=>button('× '+(i+1)+' · '+(text||'▧'),()=>{
       queue.splice(i,1);render();controls()
     })))
   }
   function enqueue(text,other){
-    if(!state.run || !pro() || ($('queue').checked===other)) return false
+    if(!state.run || ($('queue').checked===other)) return false
     queue.push({text,images:[...images],model:$('model').value,effort:$('effort').value})
     sent();render();controls()
     return true
@@ -86,7 +84,7 @@ export function composer(state,controls,send,api) {
       o.connect(g).connect(ctx.destination);g.gain.value=.08
       o.start();o.stop(ctx.currentTime+.18)
     }
-    if(status!=='completed' || !pro()) {
+    if(status!=='completed') {
       if(queue.length){
         input.value=[input.value,...queue.map(q=>q.text)].filter(Boolean).join('\n\n')
         for(const q of queue)images.push(...q.images)
@@ -103,32 +101,22 @@ export function composer(state,controls,send,api) {
       }
     },0)
   }
-  function mode(){
-    $('accessPref').hidden=!pro()
-    $('workspaceOpen').hidden=$('queuePref').hidden=$('scopeLabel').hidden=!pro()
-    if(!pro()) $('suggestions').replaceChildren()
-    if($('mode').value==='simple')$('readOnly').checked=false
-    document.body.classList.toggle('enterprise',pro())
-  }
-  for(const id of ['mode','alerts','sound','drafts','queue']){
+  for(const id of ['alerts','sound','drafts','queue']){
     const b=$(id)
-    if(id==='mode') b.value=localStorage.mode==='enterprise'?'enterprise':'simple'
-    else b.checked=localStorage[id]==='true'
+    b.checked=localStorage[id]==='true'
     b.onchange=async()=>{
       if(id==='alerts' && b.checked) b.checked='Notification' in window && await Notification.requestPermission()==='granted'
       if(id==='drafts' && !b.checked) Object.keys(localStorage).filter(k=>k.startsWith('draft.')).forEach(k=>localStorage.removeItem(k))
-      localStorage[id]=id==='mode'?b.value:b.checked
+      localStorage[id]=b.checked
       if(id==='drafts') save()
       controls()
-      mode()
     }
   }
   document.addEventListener('click',()=>{if($('sound').checked && !ctx) ctx=new AudioContext()})
-  mode()
   $('cwd').addEventListener('change',()=>{if(!input.value)load();else save()})
   input.addEventListener('input',save)
 
-  return {images,key,load,clear,sent,save,enqueue,finish,pro,blocked:()=>reading||queue.length>0,reading:()=>reading}
+  return {images,key,load,clear,sent,save,enqueue,finish,blocked:()=>reading||queue.length>0,reading:()=>reading}
 }
 
 export function preview(body,items){

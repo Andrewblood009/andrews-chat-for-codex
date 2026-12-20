@@ -152,8 +152,6 @@ export default {
   "Arbeitsbereich": "工作区",
   "Bild hinzufügen": "添加图片",
   "Arbeitsweise": "工作流程",
-  "Modus": "模式",
-  "Einfach": "简洁",
   "Entwürfe lokal speichern": "在本地保存草稿",
   "Benachrichtigungen": "通知",
   "Signalton": "提示音",

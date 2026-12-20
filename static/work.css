@@ -16,8 +16,7 @@
 #workspace .warn{color:#ffb6a1}
 #workspaceOpen,#attach{font-size:18px;padding:3px 8px;color:var(--mint)}
 #workspaceOpen{margin-left:auto}
-#attach{margin-left:auto}
-.enterprise #attach,.tools #mic{margin-left:0}
+.tools #mic{margin-left:0}
 #workspace .strip pre{width:100%}
 #workspace .strip input{margin-bottom:0}
 @media(max-width:930px){body aside{max-width:90vw}}

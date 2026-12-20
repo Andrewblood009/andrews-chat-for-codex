@@ -42,7 +42,7 @@ function controls() {
   $('send').disabled = state.lock || state.voice || !$('model').value || compose.reading() || (!input.value.trim() && !compose.images.length)
   $('new').disabled = busy
   $('send').hidden = !!state.run && !input.value.trim() && !compose.images.length
-  $('send').title = state.run && compose.pro() && $('queue').checked ? t('Nach Abschluss senden') : state.run ? t('Während der Arbeit antworten (Enter)') : t('Senden (Enter)')
+  $('send').title = state.run && $('queue').checked ? t('Nach Abschluss senden') : state.run ? t('Während der Arbeit antworten (Enter)') : t('Senden (Enter)')
   $('stop').hidden = !state.run
   $('busy').hidden = !state.run && !state.lock
   activity(state.run)
@@ -115,7 +115,7 @@ async function send(other=false,next=null) {
       return
     }
     if (branch?.last) display(await api('fork',{id:state.thread.id,last:branch.last}),true)
-    else if (!state.thread || branch) display(await api('new',{cwd,model,...(compose.pro() && $('readOnly').checked?{readOnly:true}:{})}),true)
+    else if (!state.thread || branch) display(await api('new',{cwd,model,...($('readOnly').checked?{readOnly:true}:{})}),true)
     localStorage.cwd = cwd
     const turn = await api('send',{text,model,effort,id:state.thread.id,...media})
     if (completed !== turn) state.run = turn

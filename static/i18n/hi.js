@@ -152,8 +152,6 @@ export default {
   "Arbeitsbereich": "कार्यस्थान",
   "Bild hinzufügen": "चित्र जोड़ें",
   "Arbeitsweise": "कार्यप्रवाह",
-  "Modus": "मोड",
-  "Einfach": "सरल",
   "Entwürfe lokal speichern": "ड्राफ़्ट स्थानीय रूप से रखें",
   "Benachrichtigungen": "सूचनाएँ",
   "Signalton": "ध्वनि",

@@ -5,9 +5,9 @@ import base64
 def check_workspace(page, frames):
     page.set_default_timeout(6000)
     frames.clear()
-    assert page.locator('#workspaceOpen').is_hidden()
+    assert page.locator('#workspaceOpen').is_visible()
+    assert page.locator('#mode').count()==0
     page.click('#settingsOpen')
-    page.select_option('#mode', 'enterprise')
     page.click('[data-panel="workflow"]')
     page.check('#drafts')
     page.check('#queue')
@@ -42,9 +42,6 @@ def check_workspace(page, frames):
     page.click('#suggestions button')
     assert 'Prüfe' in page.input_value('#prompt')
     page.fill('#prompt','')
-    page.click('#settingsOpen')
-    page.select_option('#mode','simple')
-    page.click('#settingsClose')
-    assert page.is_hidden('#workspaceOpen')
+    assert page.is_visible('#workspaceOpen')
     assert set(frames) == {'workspace'}
     page.set_default_timeout(30000)

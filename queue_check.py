@@ -40,7 +40,6 @@ def check_queue(browser,url):
     page.set_default_timeout(5000)
     page.goto(url)
     page.click('#settingsOpen')
-    page.select_option('#mode','enterprise')
     page.click('[data-panel="workflow"]')
     page.check('#queue')
     page.click('#settingsClose')

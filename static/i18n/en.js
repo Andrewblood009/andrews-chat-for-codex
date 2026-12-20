@@ -152,8 +152,6 @@ export default {
   "Arbeitsbereich": "Workspace",
   "Bild hinzufügen": "Attach image",
   "Arbeitsweise": "Workflow",
-  "Modus": "Mode",
-  "Einfach": "Simple",
   "Entwürfe lokal speichern": "Save drafts locally",
   "Benachrichtigungen": "Notifications",
   "Signalton": "Sound",
