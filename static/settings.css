@@ -2,9 +2,6 @@
 #settingsOpen:hover{color:var(--mint)}
 .activity{display:flex;align-items:center;justify-content:space-between}
 #context{margin-left:auto;padding:6px}
-#busy::after{content:"...";display:inline-block;font-family:Consolas,monospace;white-space:nowrap;
- overflow:hidden;vertical-align:bottom;width:1ch;animation:thinking-dots 1.35s steps(3,end) infinite}
-@media(prefers-reduced-motion:reduce){#busy::after{animation:none;width:3ch}}
 .no-times .message-time,.no-collapse .fold{display:none}
 .no-collapse #messages .user .preview{max-height:none;mask-image:none}
 .no-collapse #messages .user{cursor:auto}

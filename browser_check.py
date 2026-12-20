@@ -156,7 +156,10 @@ try:
         assert page.locator('#send').is_disabled()
         page.wait_for_timeout(4100)
         page.locator('#mic').click()
+        dots = page.locator('#voiceInfo.transcribing')
+        assert dots.evaluate("e=>getComputedStyle(e,'::after').animationName") == 'thinking-dots'
         page.locator('#dictation').wait_for(state='hidden',timeout=60000)
+        assert dots.count() == 0
         transcript = page.locator('#prompt').input_value()
         print('Diktat',transcript,page.locator('#notice').inner_text())
         assert transcript.startswith('Test ') and 'projekt' in transcript.lower()

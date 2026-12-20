@@ -122,7 +122,7 @@ Kontingente|Usage
 Chatliste|Chat list
 Modelle|Models
 Diktat wird verarbeitet|Processing dictation
-Whisper transkribiert lokal …|Whisper is transcribing locally …
+Whisper transkribiert lokal|Whisper is transcribing locally
 Mikrofon wird aktiviert …|Starting microphone …
 Diktat beenden (Alt+M)|Finish dictation (Alt+M)
 Kein Mikrofon gefunden.|No microphone found.

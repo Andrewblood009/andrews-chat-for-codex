@@ -130,13 +130,13 @@ article.thought-note.thinking,article.reasoning-card.thinking details,#busy.fram
 @keyframes glow{from{opacity:.5}to{opacity:1;transform:scale(1.2)}}
 @media(prefers-reduced-motion:reduce){#busy.framed::before{animation:none}}
 .thinking .thought-label{color:var(--mint)}
-.thinking .thought-label::after,.thinking summary::before{
- content:"...";display:inline-block;overflow:hidden;vertical-align:bottom;white-space:nowrap;
- font-family:Consolas,monospace;width:1ch;color:var(--mint);animation:thinking-dots 1.35s steps(3,end) infinite}
+#busy::after,#voiceInfo.transcribing::after,.thinking .thought-label::after,.thinking summary::before{
+ content:"...";display:inline-block;vertical-align:baseline;white-space:nowrap;
+ font-family:Consolas,monospace;color:var(--mint);animation:thinking-dots 1.35s step-end infinite}
 .thinking summary::before{margin-right:6px}
-@keyframes thinking-dots{from{width:1ch}to{width:4ch}}
+@keyframes thinking-dots{0%{content:"."}33.333%{content:".."}66.667%,100%{content:"..."}}
 @media(prefers-reduced-motion:reduce){
- .thinking .thought-label::after,.thinking summary::before{animation:none;width:3ch}
+ #busy::after,#voiceInfo.transcribing::after,.thinking .thought-label::after,.thinking summary::before{animation:none;width:3ch}
 }
 article.user{background:#222332;margin-left:9%;border-radius:16px;padding:8px 18px 14px}
 article .line{justify-content:flex-start;flex-wrap:wrap}

@@ -17,6 +17,7 @@ export function dictation(state, controls) {
     release(s)
     if (active !== s) return
     active = null
+    info.classList.remove('transcribing')
     s.controller.abort()
     state.voice = false
     $('dictation').hidden = true
@@ -41,7 +42,8 @@ export function dictation(state, controls) {
     mic.classList.remove('recording')
     mic.disabled = true
     mic.title = mic.ariaLabel = t('Diktat wird verarbeitet')
-    info.textContent = t('Whisper transkribiert lokal …')
+    info.classList.add('transcribing')
+    info.textContent = t('Whisper transkribiert lokal')
     $('level').hidden = true
     try {
       const response = await fetch('/dictate?lang='+lang(),{
