@@ -170,5 +170,6 @@ export default {
   "Zugriff": "访问权限",
   "Standardprofil": "默认配置",
   "Nur lesen": "只读",
-  "Abbrechen und Entwurf behalten": "取消并保留草稿"
+  "Abbrechen und Entwurf behalten": "取消并保留草稿",
+  "Antwort startet einen neuen Auftrag.": "发送回答会开始新一轮。"
 }

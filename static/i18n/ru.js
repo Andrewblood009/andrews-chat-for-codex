@@ -170,5 +170,6 @@ export default {
   "Zugriff": "Доступ",
   "Standardprofil": "Профиль по умолчанию",
   "Nur lesen": "Только чтение",
-  "Abbrechen und Entwurf behalten": "Отменить и сохранить черновик"
+  "Abbrechen und Entwurf behalten": "Отменить и сохранить черновик",
+  "Antwort startet einen neuen Auftrag.": "Ответ начнёт новый ход."
 }

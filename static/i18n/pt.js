@@ -170,5 +170,6 @@ export default {
   "Zugriff": "Acesso",
   "Standardprofil": "Perfil padrão",
   "Nur lesen": "Somente leitura",
-  "Abbrechen und Entwurf behalten": "Cancelar e salvar rascunho"
+  "Abbrechen und Entwurf behalten": "Cancelar e salvar rascunho",
+  "Antwort startet einen neuen Auftrag.": "Enviar inicia um novo turno."
 }

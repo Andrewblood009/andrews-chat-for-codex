@@ -170,5 +170,6 @@ export default {
   "Zugriff": "Acceso",
   "Standardprofil": "Perfil predeterminado",
   "Nur lesen": "Solo lectura",
-  "Abbrechen und Entwurf behalten": "Cancelar y guardar borrador"
+  "Abbrechen und Entwurf behalten": "Cancelar y guardar borrador",
+  "Antwort startet einen neuen Auftrag.": "Enviar inicia un nuevo turno."
 }

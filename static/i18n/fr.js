@@ -170,5 +170,6 @@ export default {
   "Zugriff": "Accès",
   "Standardprofil": "Profil par défaut",
   "Nur lesen": "Lecture seule",
-  "Abbrechen und Entwurf behalten": "Annuler et garder le brouillon"
+  "Abbrechen und Entwurf behalten": "Annuler et garder le brouillon",
+  "Antwort startet einen neuen Auftrag.": "La réponse démarre un nouveau tour."
 }

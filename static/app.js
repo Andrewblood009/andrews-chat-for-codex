@@ -5,7 +5,8 @@ import {activity} from './answers.js'
 import {usageReport} from './settings.js'
 import {t,modelLabels} from './locale.js'
 import {updates} from './refresh.js'
-import {$,notice,approval,resolved} from './ui.js'
+import {$,notice} from './ui.js'
+import {approval,resolved,questionDone} from './questions.js'
 import {history,stream} from './chat.js'
 import {dictation} from './voice.js'
 import {sidebar} from './sidebar.js'
@@ -168,7 +169,7 @@ ws.onmessage = ({data:raw})=>{
   if (event==='fatal') return notice(data)
   if (event==='quota') return refresh.push(data)
   if (event==='resolved') return resolved(data,api)
-  if (event==='request') return approval(data,api)
+  if (event==='request') return approval(data,api,state)
   if (work.event(event,data)) return
   if (!state.thread || data.threadId!==state.thread.id) return
   if (event==='thread/name/updated' && data.threadName) $('title').textContent = data.threadName
@@ -180,10 +181,11 @@ ws.onmessage = ({data:raw})=>{
   if (event==='thread/tokenUsage/updated') return usageReport(data.tokenUsage)
   stream(event,data)
   if (event==='turn/completed') {
-    if (data.turn.status==='interrupted') notice(t('Antwort abgebrochen.'))
+    const paused=questionDone(data)
+    if (!paused && data.turn.status==='interrupted') notice(t('Antwort abgebrochen.'))
     completed = data.turn.id
     state.run=null; controls()
-    compose.finish(data.turn.status);refresh.read();side.reload()
+    compose.finish(paused?null:data.turn.status);refresh.read();side.reload()
   }
 }
 ws.onclose = ()=>{

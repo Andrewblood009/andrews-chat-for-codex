@@ -41,7 +41,7 @@ Der Chat fordert mit `summary: auto` die verfügbaren Zusammenfassungen von Code
 
 ## Rückfragen
 
-Bei einer strukturierten Rückfrage eine Option auswählen oder selbst schreiben. Erst **Antwort senden** übermittelt die Eingaben. Esc sendet nichts. **Aufgabe stoppen** unterbricht den Turn. Bei nicht blockierenden Fragen kann Codex weiterarbeiten. Schließt die CLI eine Frage vorzeitig, können nicht geheime Antworten als Entwurf übernommen werden. Antworten auf normale Textfragen lassen sich auch während eines laufenden Turns über das Eingabefeld senden.
+Bei einer strukturierten Rückfrage eine Option auswählen oder selbst schreiben. Erst **Antwort senden** übermittelt die Eingaben. Esc sendet nichts. **Aufgabe stoppen** unterbricht den Turn. Bei nicht blockierenden Auswahlfragen im aktiven Chat unterbricht die Oberfläche den Auftrag. Erst **Antwort senden** startet mit Frage und Antwort einen neuen Turn im selben Chat. Geheime Eingaben bleiben im ursprünglichen Dialog und werden nie als Chattext gesendet. Schließt die CLI eine Frage vorzeitig, können nicht geheime Antworten als Entwurf übernommen werden. Antworten auf normale Textfragen lassen sich auch während eines laufenden Turns über das Eingabefeld senden.
 
 Die App aktiviert die experimentelle CLI-Funktion `default_mode_request_user_input` nur für ihren eigenen Prozess. Die lokalen Codex-Einstellungen bleiben unverändert.
 

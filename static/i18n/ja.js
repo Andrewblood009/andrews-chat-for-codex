@@ -170,5 +170,6 @@ export default {
   "Zugriff": "アクセス",
   "Standardprofil": "既定の設定",
   "Nur lesen": "読み取り専用",
-  "Abbrechen und Entwurf behalten": "キャンセルして下書きを保存"
+  "Abbrechen und Entwurf behalten": "キャンセルして下書きを保存",
+  "Antwort startet einen neuen Auftrag.": "返信すると新しいターンが始まります。"
 }

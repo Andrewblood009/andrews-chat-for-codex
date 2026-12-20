@@ -170,5 +170,6 @@ export default {
   "Zugriff": "Akses",
   "Standardprofil": "Profil bawaan",
   "Nur lesen": "Hanya baca",
-  "Abbrechen und Entwurf behalten": "Batal dan simpan draf"
+  "Abbrechen und Entwurf behalten": "Batal dan simpan draf",
+  "Antwort startet einen neuen Auftrag.": "Mengirim jawaban memulai giliran baru."
 }

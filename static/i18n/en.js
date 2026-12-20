@@ -170,5 +170,6 @@ export default {
   "Zugriff": "Access",
   "Standardprofil": "Default profile",
   "Nur lesen": "Read only",
-  "Abbrechen und Entwurf behalten": "Cancel and keep draft"
+  "Abbrechen und Entwurf behalten": "Cancel and keep draft",
+  "Antwort startet einen neuen Auftrag.": "Sending your reply starts a new turn."
 }

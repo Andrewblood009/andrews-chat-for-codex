@@ -170,5 +170,6 @@ export default {
   "Zugriff": "पहुँच",
   "Standardprofil": "डिफ़ॉल्ट प्रोफ़ाइल",
   "Nur lesen": "केवल पढ़ें",
-  "Abbrechen und Entwurf behalten": "रद्द करें और ड्राफ़्ट रखें"
+  "Abbrechen und Entwurf behalten": "रद्द करें और ड्राफ़्ट रखें",
+  "Antwort startet einen neuen Auftrag.": "जवाब भेजने पर नया काम शुरू होगा।"
 }

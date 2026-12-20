@@ -22,6 +22,11 @@ def check_queue(browser,url):
                 result={}
             if a=='new':
                 result=dict(id='chat',cwd='X:/demo',turns=[])
+            if a=='stop':
+                assert m['params']==dict(id='chat',turn='2')
+                ws.send(json.dumps(dict(event='resolved',data=8)))
+                event('turn/completed',threadId='chat',turn=dict(id='2',status='interrupted'))
+            assert a!='answer'
             if a=='send':
                 sent.append(m['params'])
                 result=str(len(sent))
@@ -50,5 +55,21 @@ def check_queue(browser,url):
     page.wait_for_selector('#queueList button',state='detached')
     page.wait_for_selector('#stop')
     assert [s['text'] for s in sent]==['first','second']
+    assert page.input_value('#prompt')=='third'
+    events[0]('request',id=8,method='item/tool/requestUserInput',
+              params=dict(threadId='chat',turnId='2',isBlocking=False,questions=[
+                  dict(id='q',header='Name',question='Name?',options=[dict(label='A',description='')])]))
+    page.wait_for_selector('#approval .choice')
+    page.keyboard.press('Escape')
+    assert page.is_disabled('#allow')
+    assert page.input_value('#approval input')==''
+    page.click('#approval .choice')
+    page.fill('#approval input','B')
+    page.wait_for_timeout(300)
+    assert len(sent)==2
+    assert page.input_value('#approval input')=='B'
+    page.click('#allow')
+    page.wait_for_selector('#approval',state='hidden')
+    assert len(sent)==3 and sent[-1]['text']=='Name?\nB'
     assert page.input_value('#prompt')=='third'
     page.close()
