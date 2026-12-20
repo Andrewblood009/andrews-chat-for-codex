@@ -30,7 +30,29 @@ Tests planen|Plan tests
 Neuer Zweig vor dieser Nachricht · Nur Text wird übernommen. Dateien bleiben unverändert.|Branch before this message · Text only. Files stay unchanged.
 Abbrechen|Cancel
 Codex arbeitet …|Codex is working …
-Codex arbeitet ...|Codex is working …
+Codex arbeitet|Codex is working
+Wird geladen|Loading
+Einstellungen|Settings
+Anzeige|Display
+Textvorlagen|Templates
+Info & Updates|About & updates
+Zeitstempel anzeigen|Show timestamps
+Lange Nachrichten einklappen|Collapse long messages
+Kontextauslastung anzeigen|Show context usage
+Schätzung aus dem letzten Tokenbericht von Codex. Keine zusätzliche Modellanfrage.|Estimate from the latest Codex token report. No additional model requests.
+Nur in diesem Browser gespeichert. Einfügen sendet keine Nachricht.|Stored in this browser only. Inserting does not send a message.
+Name der Vorlage|Template name
+Vorlagentext|Template text
+Speichern|Save
+Einfügen|Insert
+Löschen|Delete
+Neue Vorlage|New template
+Gespeichert|Saved
+Vorlage löschen?|Delete template?
+Kontext|Context
+Noch kein Tokenbericht|No token report yet
+Updates werden nur auf deinen Wunsch auf GitHub geöffnet.|Updates open on GitHub only when you click below.
+Aktuelles Release ansehen ↗|View latest release ↗
 Wird geladen ...|Loading …
 Projekt|Project
 Projektordner|Project folder

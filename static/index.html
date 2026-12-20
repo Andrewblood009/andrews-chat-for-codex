@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Codex Chat</title><link rel="icon" href="/static/codex.ico">
-<link rel="stylesheet" href="/static/style.css">
+<link rel="stylesheet" href="/static/style.css"><link rel="stylesheet" href="/static/settings.css">
 <script defer src="/static/md.js"></script><script defer src="/static/highlight.js"></script>
 <script type="module" src="/static/app.js"></script>
 </head>
@@ -26,6 +26,7 @@
    <div id="primary"><div class="line">5 Stunden <b>–</b></div><progress max="100"></progress><small>Reset ausstehend</small></div>
    <div id="secondary"><div class="line">Woche <b>–</b></div><progress max="100"></progress><small>Reset ausstehend</small></div>
    <button id="refresh" title="Kontingente, Chatliste und Modelle aktualisieren" aria-label="Aktualisieren" aria-busy="false"><span aria-hidden="true">↻</span></button>
+   <button id="settingsOpen" title="Einstellungen" aria-label="Einstellungen" aria-haspopup="dialog">⚙</button>
    <output id="refreshStatus" role="status" hidden></output>
   </div>
  </header>
@@ -43,7 +44,7 @@
  <footer>
   <div id="notice" role="alert" hidden></div>
   <div id="branch" hidden>Neuer Zweig vor dieser Nachricht · Nur Text wird übernommen. Dateien bleiben unverändert. <button id="cancel">Abbrechen</button></div>
-  <div id="busy" hidden>Codex arbeitet …</div>
+  <div class="activity"><div id="busy" role="status" hidden></div><small id="context" hidden></small></div>
   <div class="composer">
    <label class="folder">Projekt <input id="cwd" list="folders" autocomplete="off" spellcheck="false" aria-label="Projektordner"></label>
    <datalist id="folders"></datalist>
@@ -70,6 +71,35 @@
   <small>Codex nutzt deine CLI-Berechtigungen · Umschalt + Enter für Zeilenumbruch</small>
  </footer>
 </main>
+<dialog id="settings" aria-labelledby="settingsHeading">
+ <div class="line"><h2 id="settingsHeading">Einstellungen</h2><button id="settingsClose" aria-label="Schließen">×</button></div>
+ <div class="tabs">
+  <button data-panel="displayPrefs">Anzeige</button>
+  <button data-panel="templates">Textvorlagen</button>
+  <button data-panel="appInfo">Info &amp; Updates</button>
+ </div>
+ <section id="displayPrefs">
+  <label>Sprache<select id="prefLanguage"><option value="de">Deutsch</option><option value="en">English</option></select></label>
+  <label>Schritte anzeigen<input type="checkbox" id="prefSteps"></label>
+  <label>Zeitstempel anzeigen<input type="checkbox" id="timestamps" checked></label>
+  <label>Lange Nachrichten einklappen<input type="checkbox" id="collapse" checked></label>
+  <label>Kontextauslastung anzeigen<input type="checkbox" id="usage"></label>
+  <small>Schätzung aus dem letzten Tokenbericht von Codex. Keine zusätzliche Modellanfrage.</small>
+ </section>
+ <section id="templates" hidden>
+  <small>Nur in diesem Browser gespeichert. Einfügen sendet keine Nachricht.</small>
+  <select id="templateList" aria-label="Textvorlagen"></select>
+  <input id="templateTitle" placeholder="Name der Vorlage" aria-label="Name der Vorlage" maxlength="80">
+  <textarea id="templateText" rows="5" placeholder="Vorlagentext" aria-label="Vorlagentext"></textarea>
+  <div><button id="saveTemplate">Speichern</button><button id="insertTemplate">Einfügen</button><button id="deleteTemplate">Löschen</button></div>
+  <output id="templateStatus"></output>
+ </section>
+ <section id="appInfo" hidden>
+  <h3>Codex Chat · v1.5.0</h3>
+  <p>Updates werden nur auf deinen Wunsch auf GitHub geöffnet.</p>
+  <a href="https://github.com/Andrewblood009/codex-chat-ui/releases/latest" target="_blank" rel="noopener noreferrer">Aktuelles Release ansehen ↗</a>
+ </section>
+</dialog>
 <dialog id="actions"><h3>Chat bearbeiten</h3><input id="name" aria-label="Chatname">
  <button id="pin">Anheften</button><button id="rename">Umbenennen</button><button id="fork">Duplizieren</button>
  <button id="move">Archivieren</button><button id="dismiss">Schließen</button>

@@ -47,6 +47,10 @@ Die App aktiviert die experimentelle CLI-Funktion `default_mode_request_user_inp
 
 Eigene Nachrichten zeigen zunächst bis zu sieben Zeilen. Auf die Fläche oder **Mehr anzeigen** klicken, um den vollständigen Text zu sehen. Kopieren, Bearbeiten und Senden verwenden den ganzen Text. Über **••• → Anheften** erscheinen wichtige Chats mit einem Stern oben in ihrer Projektgruppe. Der Browser speichert dafür nur die Chat-IDs. Beide Funktionen arbeiten lokal.
 
+## Einstellungen
+
+Das Zahnrad oben rechts öffnet die Anzeigeoptionen, Textvorlagen und den Link zum neuesten Release. Die optionale Kontextanzeige schätzt die Auslastung aus dem letzten Tokenbericht der CLI und der Kontextgröße. Sie misst nicht das verbleibende Kontingent. Vorlagen bleiben im lokalen Browserspeicher. Keine Geheimnisse darin ablegen. Einfügen überträgt den Text nur in den Entwurf. Die Punkte bei „Codex arbeitet“ laufen bis zum Abschluss oder Abbruch des Auftrags.
+
 ## Bedienung
 
 - Für einen neuen Chat einen absoluten Projektpfad eingeben oder einen bekannten Ordner auswählen. Codex lädt die Projektanweisungen. Die Modellauswahl zeigt alle sichtbaren Einträge von model/list der angemeldeten CLI, einschließlich älterer Modelle. Die Reasoning-Stufen stammen aus derselben Antwort.

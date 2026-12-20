@@ -130,6 +130,21 @@ try:
         assert page.evaluate('window.copied === window.longText')
         assert fold.get_attribute('aria-expanded')=='false'
         assert frames==[]
+        page.locator('#settingsOpen').click()
+        page.locator('#timestamps').uncheck()
+        page.locator('#usage').check()
+        page.locator('#collapse').uncheck()
+        assert preview.bounding_box()['height']>400
+        page.locator('#collapse').check()
+        page.select_option('#prefLanguage','en')
+        page.get_by_text('Templates',exact=True).click()
+        page.locator('#templateTitle').fill('Review')
+        page.locator('#templateText').fill('Review this project.')
+        page.locator('#saveTemplate').click()
+        page.locator('#insertTemplate').click()
+        assert 'Review this project.' in page.locator('#prompt').input_value()
+        assert frames==[]
+        page.select_option('#language','de')
         page.locator('#prompt').fill('Test')
         page.locator('#mic').click()
         page.locator('#mic.recording').wait_for(timeout=5000)

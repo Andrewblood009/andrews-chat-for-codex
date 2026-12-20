@@ -174,8 +174,9 @@ th{background:#252634}
  #limits small{font-size:11px;column-gap:3px}
  #limits .line{gap:3px;font-size:11px}
 }
-@media(max-width:420px){
- #limits{display:grid;grid-template-columns:1fr auto;gap:6px 12px}
+@media(max-width:515px){
+ #limits{display:grid;grid-template-columns:1fr auto auto;gap:6px 4px}
  #limits>div{width:100%}
  #refresh{grid-column:2;grid-row:1/3}
+ #settingsOpen{grid-column:3;grid-row:1/3}
 }

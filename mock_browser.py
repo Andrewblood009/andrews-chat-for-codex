@@ -37,6 +37,8 @@ def check_actions(browser, url):
             elif action == 'send':
                 result = 'new'
                 event('turn/started', dict(threadId='copy',turn=dict(id='new')))
+                event('thread/tokenUsage/updated',dict(threadId='copy',turnId='new',
+                    tokenUsage=dict(last=dict(totalTokens=2500),modelContextWindow=10000)))
                 questions = [dict(id="q1", header="Layout",question="Welche Ansicht?",
                                   options=[dict(label="Liste", description="Kompakt")]),
                              dict(id="q2",header="Titel",question="Welcher Titel?")]
@@ -56,6 +58,9 @@ def check_actions(browser, url):
     page.set_default_timeout(5000)
     page.goto(url)
     page.locator('#threads .row').wait_for()
+    page.click('#settingsOpen')
+    page.check('#usage')
+    page.click('#settingsClose')
     page.locator('#reload').click()
     assert page.locator('#reload').is_disabled()
     page.get_by_text('Verlauf offline',exact=True).wait_for()
@@ -96,6 +101,9 @@ def check_actions(browser, url):
     page.get_by_text('Ablehnen',exact=True).click()
     answers = [p for a,p in calls if a=='answer']
     assert answers[0]['answers']=={'q1':{'answers':['Liste']},'q2':{'answers':['Mein Titel']}}
+    assert page.locator('#busy').is_visible()
+    assert '25 %' in page.locator('#context').inner_text()
+    assert page.locator('#busy').evaluate("e=>getComputedStyle(e,'::after').animationName")=='thinking-dots'
     page.locator('#prompt').fill('Meine Antwort')
     page.locator('#send').click()
     page.wait_for_function("() => !document.querySelector('#prompt').value")
@@ -104,6 +112,7 @@ def check_actions(browser, url):
     page.locator('#notice').wait_for()
     page.wait_for_function("document.querySelector('#primary b').textContent === '76 % frei'")
     assert [a for a,_ in calls][-2:] == ['quota','list']
+    assert page.locator('#busy').is_hidden()
     actions = dict(calls)
     assert actions['fork'] == {'id':'orig','last':'one'}
     assert actions['send']['text']=='changed' and actions['send']['id']=='copy'

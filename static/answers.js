@@ -58,7 +58,7 @@ export function userBody(node,bar,body) {
   }
   toggle.onclick = flip
   node.onclick = e=>{
-    if (node.classList.contains('long') && !e.target.closest('button,a,input,select,textarea')
+    if (!document.body.classList.contains('no-collapse') && node.classList.contains('long') && !e.target.closest('button,a,input,select,textarea')
         && window.getSelection().isCollapsed) flip()
   }
   update()

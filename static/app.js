@@ -1,3 +1,4 @@
+import {usageReport} from './settings.js'
 import {lang,t} from './locale.js'
 import {updates} from './refresh.js'
 import {$,notice,approval,resolved} from './ui.js'
@@ -44,7 +45,7 @@ function controls() {
   $('send').title = state.run ? t('Während der Arbeit antworten (Enter)') : t('Senden (Enter)')
   $('stop').hidden = !state.run
   $('busy').hidden = !state.run && !state.lock
-  $('busy').textContent = state.run ? t('Codex arbeitet ...') : t('Wird geladen ...')
+  $('busy').textContent = state.run ? t('Codex arbeitet') : t('Wird geladen')
   $('cwd').readOnly = !!state.thread || busy
   $('branch').hidden = !branch
   input.readOnly = state.lock || !!state.voice
@@ -64,6 +65,7 @@ function edit(turn,text) {
 $('cancel').onclick = ()=>{ branch=null; input.value=''; controls() }
 function display(thread, keep=false) {
   state.thread = thread
+  usageReport(null)
   const turns = thread?.turns || []
   state.run = turns.find(t=>t.status==='inProgress')?.id
   if (thread) {
@@ -138,8 +140,7 @@ async function ready(cwd) {
   $('cwd').value = localStorage.cwd || cwd
   side.reload()
   refresh.read()
-  await loadModels()
-  input.focus()
+  await loadModels(); input.focus()
 }
 let modelVersion = 0
 async function loadModels() {
@@ -163,8 +164,7 @@ async function loadModels() {
 ws.onmessage = ({data:raw})=>{
   const {event,data,id,error,result} = JSON.parse(raw)
   if (id) {
-    const task = pending.get(id)
-    pending.delete(id)
+    const task = pending.get(id); pending.delete(id)
     return error ? task.reject(Error(error)) : task.resolve(result)
   }
   if (event==='ready') return ready(data)
@@ -179,21 +179,20 @@ ws.onmessage = ({data:raw})=>{
     if (!state.thread.turns.some(t=>t.id===state.run)) state.thread.turns.push(data.turn)
     controls()
   }
+  if (event==='thread/tokenUsage/updated') return usageReport(data.tokenUsage)
   stream(event,data)
   if (event==='turn/completed') {
     if (data.turn.status==='interrupted') notice(t('Antwort abgebrochen.'))
     completed = data.turn.id
-    state.run=null
-    controls()
+    state.run=null; controls()
     refresh.read()
     side.reload()
   }
 }
 ws.onclose = ()=>{
-  $('status').textContent = t('Getrennt · Seite neu laden')
+  $('busy').hidden=true; $('status').textContent = t('Getrennt · Seite neu laden')
   for (const task of pending.values()) task.reject(Error(t('Verbindung getrennt')))
   pending.clear()
-  models=[]
-  $('model').replaceChildren()
+  state.run=null; state.lock=false; models=[]; $('model').replaceChildren()
   controls()
 }
