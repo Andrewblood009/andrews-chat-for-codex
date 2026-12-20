@@ -26,7 +26,7 @@ async def protect(request, handler):
         raise web.HTTPForbidden()
     response = await handler(request)
     response.headers.update({
-        "Content-Security-Policy": f"default-src 'self'; connect-src 'self' ws://{HOST}:{PORT}; "
+        "Content-Security-Policy": f"default-src 'self'; img-src 'self' data:; connect-src 'self' ws://{HOST}:{PORT}; "
                                    "frame-ancestors 'none'; base-uri 'none'; form-action 'none'",
         "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff"})
     return response

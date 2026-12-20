@@ -1,3 +1,6 @@
+import {client} from './client.js'
+import {composer} from './composer.js'
+import {workspace} from './workspace.js'
 import {activity} from './answers.js'
 import {usageReport} from './settings.js'
 import {t,modelLabels} from './locale.js'
@@ -15,18 +18,13 @@ window.addEventListener('pagehide',()=>{
 },{once:true})
 const pending = new Map()
 const state = {thread:null,run:null,lock:false}
-let seq = 0, models = [], branch = null, completed = null
+let models = [], branch = null, completed = null
 const input = $('prompt')
-function api(action,params={}) {
-  return new Promise((resolve,reject)=>{
-    const id = ++seq
-    if (ws.readyState!==WebSocket.OPEN) throw Error(t('Verbindung getrennt'))
-    ws.send(JSON.stringify({id,action,params}))
-    pending.set(id,{resolve,reject})
-  })
-}
+const api=client(ws,pending)
 dictation(state,controls)
 const side = sidebar(api,state,open,fresh)
+const compose=composer(state,controls,send,api)
+const work=workspace(api,state,side,compose)
 const refresh = updates(api,side,loadModels)
 function efforts(preferred) {
   const m = models.find(m=>m.model===$('model').value)
@@ -40,10 +38,10 @@ function controls() {
   const busy = !!state.run || state.lock || state.voice
   $('mic').disabled = state.lock
   $('cancel').disabled = !!state.voice
-  $('send').disabled = state.lock || state.voice || !$('model').value || !input.value.trim()
+  $('send').disabled = state.lock || state.voice || !$('model').value || compose.reading() || (!input.value.trim() && !compose.images.length)
   $('new').disabled = busy
-  $('send').hidden = !!state.run && !input.value.trim()
-  $('send').title = state.run ? t('Während der Arbeit antworten (Enter)') : t('Senden (Enter)')
+  $('send').hidden = !!state.run && !input.value.trim() && !compose.images.length
+  $('send').title = state.run && compose.pro() && $('queue').checked ? t('Nach Abschluss senden') : state.run ? t('Während der Arbeit antworten (Enter)') : t('Senden (Enter)')
   $('stop').hidden = !state.run
   $('busy').hidden = !state.run && !state.lock
   activity(state.run)
@@ -54,17 +52,19 @@ function controls() {
   input.style.height = input.scrollHeight+'px'
 }
 function edit(turn,text) {
-  if (state.run || state.lock || state.voice) return
+  if (state.run || state.lock || state.voice || compose.blocked()) return
   const turns = state.thread.turns
   const index = turns.findIndex(t=>t.id===turn)
   if (index < 0) return notice(t('Bitte den Chat neu öffnen.'))
+  state.editing=true
   branch = {last:turns[index-1]?.id}
   input.value = text
   input.focus()
   controls()
 }
-$('cancel').onclick = ()=>{ branch=null; input.value=''; controls() }
+$('cancel').onclick = ()=>{ branch=null; state.editing=false; compose.load(); controls() }
 function display(thread, keep=false) {
+  if (keep && !state.editing) localStorage.removeItem(compose.key())
   state.thread = thread
   usageReport(null)
   const turns = thread?.turns || []
@@ -79,68 +79,68 @@ function display(thread, keep=false) {
   $('title').dataset.fresh = thread?'':'1'
   $('title').textContent = thread?.name || thread?.preview || t('Neuer Chat')
   branch = null
-  if (!keep) input.value = ''
+  state.editing=false
+  if (!keep) compose.load()
   history(turns,edit)
   controls()
   side.render()
   if (innerWidth<=930) document.body.classList.add('closed')
 }
 function fresh() {
-  if (state.run || state.lock || state.voice) return
+  if (state.run || state.lock || state.voice || compose.blocked()) return
   display(null)
   $('cwd').focus()
 }
 async function open(action,params) {
-  if (state.run || state.lock || state.voice) return
+  if (state.run || state.lock || state.voice || compose.blocked()) return
   state.lock = true
   controls()
   notice()
   try { display(await api(action,params)) }
   finally { state.lock=false; controls() }
 }
-async function send() {
-  if ($('send').disabled) return
-  const text = input.value, cwd = $('cwd').value.trim(), model = $('model').value
-  const effort = $('effort').value || null
+async function send(other=false,next=null) {
+  if (!next && ($('send').disabled || compose.enqueue(input.value,other))) return
+  const {text,images,model,effort}=next||{text:input.value,images:compose.images,model:$('model').value,effort:$('effort').value||null}
+  const cwd=$('cwd').value.trim(), media=images.length?{images}:{}
   state.lock=true
   completed=null
   controls()
   notice()
   try {
     if (state.run) {
-      await api('steer',{id:state.thread.id,turn:state.run,text})
-      input.value=''
+      await api('steer',{id:state.thread.id,turn:state.run,text,...media})
+      compose.sent()
       return
     }
     if (branch?.last) display(await api('fork',{id:state.thread.id,last:branch.last}),true)
-    else if (!state.thread || branch) display(await api('new',{cwd,model}),true)
+    else if (!state.thread || branch) display(await api('new',{cwd,model,...(compose.pro() && $('readOnly').checked?{readOnly:true}:{})}),true)
     localStorage.cwd = cwd
-    const turn = await api('send',{text,model,effort,id:state.thread.id})
+    const turn = await api('send',{text,model,effort,id:state.thread.id,...media})
     if (completed !== turn) state.run = turn
-    input.value=''
+    if (!next) compose.sent()
     if (!state.thread.name && !state.thread.preview) $('title').textContent = text
   } finally { state.lock=false; controls(); input.focus() }
 }
 $('new').onclick = fresh
-$('send').onclick = send
+$('send').onclick = ()=>send()
 $('stop').onclick = () => api('stop',{id:state.thread.id,turn:state.run})
 input.oninput = controls
 input.onkeydown = e=>{
-  if (e.key==='Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); send() }
+  if (e.key==='Enter' && (!e.shiftKey || e.ctrlKey) && !e.isComposing) { e.preventDefault(); send(e.ctrlKey&&e.shiftKey) }
 }
 document.querySelectorAll('.suggest button').forEach((btn,i)=>btn.onclick=()=>{
   if (state.voice) return
   input.value = [t('Erkläre mir Aufbau und Einstiegspunkte dieses Projekts.'),
     t('Prüfe den Code auf Fehler und nenne konkrete Fundstellen.'),
     t('Erstelle einen Testplan für dieses Projekt.')][i]
-  controls()
-  input.focus()
+  compose.save();controls();input.focus()
 })
 async function ready(cwd) {
   $('status').textContent=t('●  Codex verbunden')
   $('cwd').value = localStorage.cwd || cwd
-  side.reload(); refresh.read()
-  await loadModels(); input.focus()
+  compose.load();side.reload(); refresh.read()
+  await loadModels(); input.focus(); work.start(open)
 }
 document.addEventListener('languagechange',()=>modelLabels(models))
 let modelVersion = 0
@@ -169,6 +169,7 @@ ws.onmessage = ({data:raw})=>{
   if (event==='quota') return refresh.push(data)
   if (event==='resolved') return resolved(data,api)
   if (event==='request') return approval(data,api)
+  if (work.event(event,data)) return
   if (!state.thread || data.threadId!==state.thread.id) return
   if (event==='thread/name/updated' && data.threadName) $('title').textContent = data.threadName
   if (event==='turn/started') {
@@ -182,8 +183,7 @@ ws.onmessage = ({data:raw})=>{
     if (data.turn.status==='interrupted') notice(t('Antwort abgebrochen.'))
     completed = data.turn.id
     state.run=null; controls()
-    refresh.read()
-    side.reload()
+    compose.finish(data.turn.status);refresh.read();side.reload()
   }
 }
 ws.onclose = ()=>{

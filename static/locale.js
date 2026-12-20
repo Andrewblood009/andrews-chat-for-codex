@@ -46,8 +46,8 @@ function apply() {
   reverse=new Map(Object.entries(catalogs[previous]).map(([k,v])=>[v,k]))
   previous=lang()
   document.documentElement.lang = lang()
-  document.querySelectorAll('body *:not(#messages *,#threads *,option,#title,#notice,#approval *,script)').forEach(translate)
-  document.querySelectorAll('#filter option:first-child,#threads .row button + button,#threads>small,article .line b,article .line button,.copy-answer,.fold,.thought-label').forEach(translate)
+  document.querySelectorAll('body *:not(#messages *,#threads *,option,#title,#notice,#approval *,#workBody *,#consoleBody *,#workPath,#uploads *,#suggestions *,#queueList *,script)').forEach(translate)
+  document.querySelectorAll('#mode option,#filter option:first-child,#threads .row button + button,#threads>small,article .line b,article .line button,.copy-answer,.fold,.thought-label').forEach(translate)
   if (document.getElementById('title').dataset.fresh) translate(document.getElementById('title'))
   for (const summary of document.querySelectorAll('article summary:not(.command-preview)')) {
     const [label,...rest] = summary.textContent.split(' · ')

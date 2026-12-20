@@ -3,6 +3,16 @@ import {$,el,button} from './ui.js'
 
 export function sidebar(api, state, open, fresh) {
   let rows = [], version = 0
+  const bus=new BroadcastChannel('codex-activity')
+  const badges=new Map()
+  const badge=r=>badges.get(r.id) ?? (r.status?.type==='active'?'running':'')
+  function mark(id,running,broadcast=true){
+    badges.set(id,running?'running':(document.hidden || state.thread?.id!==id?'unread':''))
+    if(broadcast)bus.postMessage({id,running})
+    render()
+  }
+  bus.onmessage=({data})=>{mark(data.id,data.running,false);if(!rows.some(r=>r.id===data.id))reload()}
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden)render()})
   const collapsed = new Set()
   const pins = new Set(JSON.parse(localStorage.getItem('pinnedChats') || '[]'))
   async function reload() {
@@ -34,6 +44,7 @@ export function sidebar(api, state, open, fresh) {
   }
   function render() {
     const nav = $('threads'), groups = new Map(), query = $('search').value.toLowerCase()
+    if(!document.hidden && badges.get(state.thread?.id)==='unread')badges.delete(state.thread.id)
     nav.replaceChildren()
     for (const r of [...rows].sort((a,b)=>Number(pins.has(b.id))-Number(pins.has(a.id)))) {
       if ($('filter').value && $('filter').value !== r.cwd) continue
@@ -50,6 +61,7 @@ export function sidebar(api, state, open, fresh) {
         nav.append(group)
       }
       const row = el('div',null,'row'+(state.thread?.id===r.id?' selected':''))
+      if(badge(r))row.classList.add(badge(r))
       row.classList.toggle('pinned',pins.has(r.id))
       const chat = button(title,()=> $('archive').checked ? menu(r) : open('resume',{id:r.id}))
       chat.title = title+' · '+r.cwd
@@ -106,5 +118,5 @@ export function sidebar(api, state, open, fresh) {
       if (e.target!==$('toggle')) document.body.classList.add('closed')
     })
   }
-  return {reload, render}
+  return {reload,render,mark,badge,rows:()=> $('archive').checked?[]:rows}
 }

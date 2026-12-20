@@ -1,3 +1,4 @@
+from workspace import workspace, inputs
 from datetime import datetime
 from pathlib import Path
 
@@ -27,7 +28,7 @@ def event_data(msg):
     method, params = msg["method"], msg.get("params") or {}
     if method == "account/rateLimits/updated":
         return {"event": "quota", "data": quota(params["rateLimits"])}
-    if method.startswith(("turn/", "item/", "thread/")) or method == "error":
+    if method.startswith(("command/exec/", "turn/", "item/", "thread/")) or method == "error":
         return {"event": method, "data": params}
 
 
@@ -84,6 +85,8 @@ class Bridge:
 
     async def handle(self, action, p):
         call = self.rpc.call
+        if action == "workspace":
+            return await workspace(call, p)
         if action == "answer":
             key = p["key"]
             if key not in self.requests:
@@ -100,7 +103,7 @@ class Bridge:
         if action == "list":
             rows = await self.pages("thread/list", archived=p["archived"],
                                     sourceKinds=SOURCES, limit=100)
-            return [{k: row.get(k) for k in ("cwd", "id", "name", "preview", "updatedAt")}
+            return [{k: row.get(k) for k in ("cwd", "id", "name", "preview", "updatedAt", "status")}
                     for row in rows]
         args = {"threadId": p.get("id")}
         if action in ACTIONS:
@@ -111,17 +114,19 @@ class Bridge:
             await call(ACTIONS[action], args)
             return
         if action == "steer":
-            args.update(expectedTurnId=p["turn"], input=[{"type": "text", "text": p["text"]}])
+            args.update(expectedTurnId=p["turn"], input=inputs(p))
             return await call("turn/steer", args)
         if action == "send":
             args.update(model=p["model"], effort=p.get("effort"), summary="auto",
-                        input=[{"type": "text", "text": p["text"]}])
+                        input=inputs(p))
             return (await call("turn/start", args))["turn"]["id"]
         if action == "new":
             cwd = Path(p["cwd"])
             if not cwd.is_absolute() or not cwd.is_dir():
                 raise ValueError("Bitte einen vorhandenen absoluten Projektpfad eingeben.")
             args = {"cwd": str(cwd), "model": p["model"]}
+            if p.get("readOnly") is True:
+                args["sandbox"] = "read-only"
         elif action == "fork" and p.get("last"):
             args["lastTurnId"] = p["last"]
         method = {"new": "thread/start", "resume": "thread/resume", "fork": "thread/fork"}[action]

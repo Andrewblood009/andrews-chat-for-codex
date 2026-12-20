@@ -1,3 +1,4 @@
+import {preview as imagePreview} from './composer.js'
 import {t,stamp} from './locale.js'
 import {progress,thinking,addPart,clearAnswers,updatePart,userBody} from './answers.js'
 import {$,el,copy,button} from './ui.js'
@@ -67,7 +68,7 @@ export function history(turns, onEdit) {
 }
 function describe(i) {
   switch (i.type) {
-    case 'userMessage': return i.content.map(c => c.text ?? c.path ?? json(c)).join('\n')
+    case 'userMessage': return i.content.map(c => c.type==='image'?'▧':c.text ?? c.path ?? json(c)).join('\n')
     case 'agentMessage': case 'plan': case 'error': return i.text || ''
     case 'reasoning': return (i.summary||[]).filter(s=>s?.trim()).join('\n\n')
     case 'commandExecution': return [i.command,i.aggregatedOutput,'Exit-Code: '+(i.exitCode ?? '…')].join('\n')
@@ -99,7 +100,7 @@ function draw(turn,i, timestamp) {
     return
   }
   bar.append(copy(raw))
-  if (user) return userBody(node,bar,markdown(raw))
+  if (user) return userBody(node,bar,imagePreview(markdown(raw),i.content))
   if (i.type==='error') {
     node.replaceChildren(bar,markdown(raw))
     return

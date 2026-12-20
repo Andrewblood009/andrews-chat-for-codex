@@ -6,6 +6,7 @@
 <link rel="stylesheet" href="/static/style.css"><link rel="stylesheet" href="/static/settings.css">
 <script defer src="/static/md.js"></script><script defer src="/static/highlight.js"></script>
 <script type="module" src="/static/app.js"></script>
+<link rel="stylesheet" href="/static/work.css">
 </head>
 <body>
 <aside>
@@ -17,7 +18,7 @@
  <nav id="threads"></nav>
  <label class="archive"><input id="archive" type="checkbox"> Archivierte anzeigen</label>
  <div id="status">Verbinde mit Codex …</div>
-</aside>
+</aside><div id="split"></div>
 <main>
  <header>
   <button id="toggle" title="Seitenleiste">☰</button><b id="title">Neuer Chat</b>
@@ -47,17 +48,22 @@
   <div class="composer">
    <label class="folder">Projekt <input id="cwd" list="folders" autocomplete="off" spellcheck="false" aria-label="Projektordner"></label>
    <datalist id="folders"></datalist>
+   <div id="queueList"></div><div id="uploads"></div>
+   <input type="file" id="pictures" multiple accept="image/png,image/jpeg,image/webp" hidden>
    <textarea rows="2" id="prompt" placeholder="Nachricht an Codex …" aria-label="Nachricht"></textarea>
    <div id="dictation" hidden>
     <progress id="level" max="1" value="0" aria-label="Mikrofonpegel"></progress>
     <span id="voiceInfo" role="status"></span>
     <button id="discard">Verwerfen</button>
    </div>
+   <div id="suggestions"></div>
    <div class="tools">
     <select id="model" aria-label="Modell"></select>
     <select id="effort" aria-label="Reasoning"></select>
     <button id="steps" role="switch" aria-checked="false" aria-controls="messages"
      title="Denkschritte, Befehle und Dateiänderungen anzeigen und mitkopieren">Schritte anzeigen</button>
+    <button id="workspaceOpen" hidden title="Arbeitsbereich" aria-label="Arbeitsbereich">▦</button>
+    <button id="attach" title="Bild hinzufügen" aria-label="Bild hinzufügen">＋</button>
     <button id="mic" aria-label="Diktieren" title="Deutsch diktieren (Alt+M)">
      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
       <rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 10v2a7 7 0 0 0 14 0v-2M12 19v3M9 22h6"/>
@@ -74,18 +80,28 @@
  <div class="line"><h2 id="settingsHeading">Einstellungen</h2><button id="settingsClose" aria-label="Schließen">×</button></div>
  <div class="tabs">
   <button data-panel="displayPrefs">Anzeige</button>
+  <button data-panel="workflow">Arbeitsweise</button>
   <button data-panel="templates">Textvorlagen</button>
   <button data-panel="appInfo">Info &amp; Updates</button>
  </div>
  <section id="displayPrefs">
+  <label>Modus<select id="mode"><option value="simple">Einfach</option><option value="enterprise">Enterprise</option></select></label>
   <label>Sprache<select id="language" aria-label="Sprache"></select></label>
   <label>Zeitstempel anzeigen<input type="checkbox" id="timestamps" checked></label>
   <label>Lange Nachrichten einklappen<input type="checkbox" id="collapse" checked></label>
   <label>Kontextauslastung anzeigen<input type="checkbox" id="usage"></label>
   <small>Schätzung aus dem letzten Tokenbericht von Codex. Keine zusätzliche Modellanfrage.</small>
  </section>
+ <section id="workflow" hidden>
+  <label>Entwürfe lokal speichern<input id="drafts" type="checkbox"></label>
+  <label>Benachrichtigungen<input id="alerts" type="checkbox"></label>
+  <label>Signalton<input id="sound" type="checkbox"></label>
+  <label id="accessPref"><span><span>Neuer Chat</span> · <span>Nur lesen</span></span><input id="readOnly" type="checkbox"></label>
+  <label id="queuePref">Warteschlange<input id="queue" type="checkbox"></label>
+ </section>
  <section id="templates" hidden>
   <small>Nur in diesem Browser gespeichert. Einfügen sendet keine Nachricht.</small>
+  <label id="scopeLabel">Nur dieses Projekt<input type="checkbox" id="scope"></label>
   <select id="templateList" aria-label="Textvorlagen"></select>
   <input id="templateTitle" placeholder="Name der Vorlage" aria-label="Name der Vorlage" maxlength="80">
   <textarea id="templateText" rows="5" placeholder="Vorlagentext" aria-label="Vorlagentext"></textarea>
@@ -97,6 +113,11 @@
   <p>Updates werden nur auf deinen Wunsch auf GitHub geöffnet.</p>
   <a href="https://github.com/Andrewblood009/codex-chat-ui/releases/latest" target="_blank" rel="noopener noreferrer">Aktuelles Release ansehen ↗</a>
  </section>
+</dialog>
+<dialog id="workspace">
+ <div class="line"><h2>Arbeitsbereich</h2><button id="closeWork" aria-label="Schließen">×</button></div>
+ <small id="workPath"></small><nav id="workTabs"></nav><div id="toolsError" role="alert"></div>
+ <section id="workBody"></section><section id="consoleBody" hidden></section>
 </dialog>
 <dialog id="actions"><h3>Chat bearbeiten</h3><input id="name" aria-label="Chatname">
  <button id="pin">Anheften</button><button id="rename">Umbenennen</button><button id="fork">Duplizieren</button>

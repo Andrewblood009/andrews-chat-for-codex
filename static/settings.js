@@ -13,6 +13,7 @@ function panel(id) {
 tabs.forEach(b=>b.onclick=()=>panel(b.dataset.panel))
 $('settingsOpen').onclick = ()=>{
   $('insertTemplate').disabled = $('prompt').readOnly
+  render()
   panel('displayPrefs')
   dialog.showModal()
 }
@@ -47,6 +48,7 @@ const list = $('templateList'), title = $('templateTitle'), text = $('templateTe
 const templates = JSON.parse(localStorage.getItem('chatTemplates') || '[]')
 function select() {
   const item = templates[Number(list.value)]
+  $('scope').checked=!!item?.cwd
   title.value = item?.title || ''
   text.value = item?.text || ''
   $('deleteTemplate').disabled = !item
@@ -54,7 +56,7 @@ function select() {
 }
 function render(index=-1) {
   list.replaceChildren(new Option(t('Neue Vorlage'),'-1'),
-    ...templates.map((item,i)=>new Option(item.title,String(i))))
+    ...templates.flatMap((item,i)=>item.cwd && ($('mode').value!=='enterprise'||item.cwd!==$('cwd').value)?[]:[new Option((item.cwd?'▣ ':'')+item.title,String(i))]))
   list.value = String(index)
   select()
 }
@@ -63,7 +65,7 @@ $('saveTemplate').onclick = ()=>{
   if (!title.value.trim()) return title.focus()
   if (!text.value.trim()) return text.focus()
   const i = list.value==='-1'?templates.length:Number(list.value)
-  templates[i] = {title:title.value.trim(),text:text.value}
+  templates[i] = {title:title.value.trim(),text:text.value,cwd:$('scope').checked?$('cwd').value:null}
   localStorage.setItem('chatTemplates',JSON.stringify(templates))
   render(i)
   $('templateStatus').textContent=t('Gespeichert')

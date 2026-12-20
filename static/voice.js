@@ -59,6 +59,7 @@ export function dictation(state, controls) {
       const after = /^[\p{L}\p{N}]/u.test(right) ? ' ' : ''
       input.setRangeText(before + result.text + after, s.start, s.end, 'end')
       finish(s)
+      input.dispatchEvent(new Event('input'))
       input.scrollTop = input.scrollHeight
     } catch (error) { fail(s,error) }
   }
@@ -113,12 +114,26 @@ export function dictation(state, controls) {
       s.clock = setInterval(update,250)
     } catch (error) { fail(s,error) }
   }
+  let holding=false
+  function releaseKey(){
+    if(!holding)return
+    holding=false
+    if(active?.node) stop(active)
+    else if(active) finish(active)
+  }
+  window.addEventListener('blur',releaseKey)
+  document.addEventListener('keyup',e=>{if(e.code==='KeyM')releaseKey()})
   mic.onclick = toggle
   $('discard').onclick = ()=>{ if (active) finish(active) }
   window.addEventListener('pagehide',()=>{ if (active) finish(active) })
   document.addEventListener('keydown',e=>{
     if (e.repeat || document.querySelector('dialog[open]')) return
-    if (e.altKey && e.code==='KeyM') { e.preventDefault(); mic.click() }
+    if (e.altKey && e.code==='KeyM') {
+      e.preventDefault()
+      if(e.shiftKey && active)return
+      holding=e.shiftKey
+      mic.click()
+    }
     if (e.key==='Escape' && active) finish(active)
   })
 }

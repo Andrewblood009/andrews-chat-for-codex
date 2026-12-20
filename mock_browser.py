@@ -136,11 +136,23 @@ def check_actions(browser, url):
     page.locator('#send').click()
     page.wait_for_function("() => !document.querySelector('#prompt').value")
     assert dict(calls)['steer']==dict(id='copy',turn='new',text='Meine Antwort')
+    page.click('#settingsOpen')
+    page.select_option('#mode','enterprise')
+    page.click('[data-panel="workflow"]')
+    page.check('#queue')
+    page.click('#settingsClose')
+    page.fill('#prompt','Bitte später')
+    page.click('#send')
+    assert 'Bitte später' in page.inner_text('#queueList')
+    assert sum(a=='send' for a,_ in calls)==1
     page.locator('#stop').click()
     page.locator('#notice').wait_for()
-    page.wait_for_function("document.querySelector('#primary b').textContent === '76 % frei'")
+    page.wait_for_function("() => document.querySelector('#primary b').textContent === '76 % frei'")
     assert [a for a,_ in calls][-2:] == ['quota','list']
     assert page.locator('#busy').is_hidden()
+    assert page.input_value('#prompt')=='Bitte später'
+    assert page.inner_text('#queueList')==''
+    assert sum(a=='send' for a,_ in calls)==1
     actions = dict(calls)
     assert actions['fork'] == {'id':'orig','last':'one'}
     assert actions['send']['text']=='changed' and actions['send']['id']=='copy'

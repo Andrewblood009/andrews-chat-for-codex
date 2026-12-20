@@ -38,6 +38,8 @@ try:
         page.wait_for_function("""() => document.querySelector('#model').options.length &&
             document.querySelector('#threads').textContent &&
             document.querySelector('#limits').textContent.includes('%')""")
+        from work_check import check_workspace
+        check_workspace(page, frames)
         print('Notice',page.locator('#notice').inner_text()[:250])
         print('Models, threads',page.locator('#model option').count(),page.locator('.row').count())
         assert page.locator('#model option').count()
@@ -171,6 +173,8 @@ try:
         assert page.locator('#prompt').input_value()==transcript
         from mock_browser import check_actions
         check_actions(browser, url)
+        from queue_check import check_queue
+        check_queue(browser,url)
         page.close()
         browser.close()
     assert proc.wait(timeout=15)==0

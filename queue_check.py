@@ -1,0 +1,54 @@
+import json
+
+
+def check_queue(browser,url):
+    page=browser.new_page()
+    sent=[]
+    events=[]
+
+    def intercept(ws):
+        def event(name,**data):
+            ws.send(json.dumps(dict(event=name,data=data)))
+
+        def receive(raw):
+            m=json.loads(raw)
+            a=m['action']
+            result=None
+            if a=='list':
+                result=[]
+            if a=='models':
+                result=[dict(model='test',displayName='Test',supportedReasoningEfforts=[])]
+            if a=='quota':
+                result={}
+            if a=='new':
+                result=dict(id='chat',cwd='X:/demo',turns=[])
+            if a=='send':
+                sent.append(m['params'])
+                result=str(len(sent))
+                event('turn/started',threadId='chat',turn=dict(id=result))
+            ws.send(json.dumps(dict(id=m['id'],result=result)))
+        events.append(event)
+        ws.on_message(receive)
+        ws.send(json.dumps(dict(event='ready',data='X:/demo')))
+
+    page.route_web_socket('**/ws*',intercept)
+    page.set_default_timeout(5000)
+    page.goto(url)
+    page.click('#settingsOpen')
+    page.select_option('#mode','enterprise')
+    page.click('[data-panel="workflow"]')
+    page.check('#queue')
+    page.click('#settingsClose')
+    page.fill('#prompt','first')
+    page.click('#send')
+    page.wait_for_selector('#stop')
+    page.fill('#prompt','second')
+    page.click('#send')
+    page.fill('#prompt','third')
+    assert len(sent)==1
+    events[0]('turn/completed',threadId='chat',turn=dict(id='1',status='completed'))
+    page.wait_for_selector('#queueList button',state='detached')
+    page.wait_for_selector('#stop')
+    assert [s['text'] for s in sent]==['first','second']
+    assert page.input_value('#prompt')=='third'
+    page.close()
