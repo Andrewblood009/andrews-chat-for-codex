@@ -103,7 +103,14 @@ def check_actions(browser, url):
     assert answers[0]['answers']=={'q1':{'answers':['Liste']},'q2':{'answers':['Mein Titel']}}
     busy = page.locator('#busy')
     assert busy.is_visible() and busy.inner_text() == 'Codex denkt'
-    assert busy.bounding_box()['y'] + busy.bounding_box()['height'] <= page.locator('#scroll').bounding_box()['y']
+    assert busy.evaluate("""el => {
+        const row = el.parentElement, input = document.querySelector('.composer')
+        const style = getComputedStyle(el)
+        return row.nextElementSibling === input &&
+          Math.abs(row.getBoundingClientRect().bottom - input.getBoundingClientRect().top) < 1 &&
+          style.fontSize === '13px' && style.fontWeight === '400' &&
+          getComputedStyle(el,'::before').content === 'none'
+    }""")
     page.evaluate("""async () => {
       const {stream} = await import('/static/chat.js')
       window.think = e=>stream(e,{turnId:'new',item:{type:'reasoning',id:'r',summary:[]}})

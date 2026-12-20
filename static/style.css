@@ -121,14 +121,10 @@ article.user.long{cursor:pointer}
 article.reasoning-card{margin:14px 0}
 article.thought-note,article.reasoning-card details{
  border:1px solid #39394c;border-radius:12px;padding:11px 15px;background:#191a24}
-article.thought-note::before,#busy::before{content:'✦';color:var(--accent);margin-right:9px}
+article.thought-note::before{content:'✦';color:var(--accent);margin-right:9px}
 article.thought-note.thinking,article.reasoning-card.thinking details{
  border-color:#468f85;background:linear-gradient(105deg,#19312f,#191c26 80%)}
-#busy{width:min(880px,94%);margin:0 auto;font-size:14px;font-weight:500}
-#busy::after,.thinking .thought-label::after{font-weight:bold;letter-spacing:normal}
-#busy::before{display:inline-block;color:var(--mint);animation:glow 1.35s ease-in-out infinite alternate}
-@keyframes glow{from{opacity:.5}to{opacity:1;transform:scale(1.2)}}
-@media(prefers-reduced-motion:reduce){#busy::before{animation:none}}
+.thinking .thought-label::after{font-weight:bold;letter-spacing:normal}
 .thinking .thought-label{color:var(--mint)}
 #busy::after,#voiceInfo.transcribing::after,.thinking .thought-label::after,.thinking summary::before{
  content:"...";display:inline-block;vertical-align:baseline;white-space:nowrap;
